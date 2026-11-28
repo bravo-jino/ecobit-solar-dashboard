@@ -471,8 +471,7 @@ body{padding-left:164px}
    <fieldset>
     <legend>발전 조건</legend>
     <label>패널 정격 출력 <select class="sort" id="power"><option value="1">60 W</option><option value="2">120 W</option></select></label>
-    <label>시스템 발전 효율 (%) <input class="sort" type="number" id="efficiency" min="0" max="100" step="0.1" value="60" required aria-describedby="efficiencyHint"></label>
-    <p class="sub" id="efficiencyHint">온도·배선·충전 등으로 인한 손실을 반영합니다.</p>
+    <label>시스템 발전 효율 (%) <input class="sort" type="number" id="efficiency" min="0" max="100" step="0.1" value="60" required></label>
    </fieldset>
    <fieldset>
     <legend>배터리·소비 조건</legend>
@@ -583,14 +582,14 @@ body{padding-left:164px}
 <li>2D 지도의 도로와 건물 윤곽은 OpenStreetMap 기반 OpenFreeMap 공개 벡터 타일을 표시합니다. 벡터 지도를 사용할 수 없으면 OpenStreetMap 공개 이미지 타일을 표시합니다. 타일의 건물 윤곽은 정류장 주변 위치 확인에 사용합니다.</li>
 <li>표시 경계와 정류장 구·군 분류는 <a href="https://www.openstreetmap.org/relation/2396450">OpenStreetMap 부산광역시 하위 행정구역</a>을 사용합니다. <a href="./busan-district-boundaries.js">구·군 경계 데이터</a> © OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright">ODbL 1.0</a>. 2026.11.23 기준입니다. 경계에서 120 m 이내의 바깥 좌표는 가까운 구·군에 배치하고, 나머지는 ‘시 경계 밖’에 표시합니다. 초기 확대 범위는 육지 중심이며, 경계 데이터를 불러오지 못하면 통계청 SGIS 기반 기존 경계를 표시합니다.</li>
 <li>지형 추정은 Copernicus DEM GLO-30과 가까운 기준 정류장 30곳의 PVGIS ERA5 일사량·태양 위치를 사용한 1차 추정입니다. 정류장별 DSM 차폐는 약 90 m~15 km 범위에서 계산했습니다. 가까운 건물·가로수·승강장에 의한 음영은 상세 확인이 필요합니다.</li>
-<li>국토교통부 <a href="https://www.data.go.kr/data/15083092/fileData.do">GIS건물통합정보</a> 부산 원본(2026.11.09, 공공누리 제1유형)을 적용한 3D는 9,268개 정류장에서 볼 수 있습니다. 높이값을 사용할 수 있는 정류장 9,264곳의 발전량을 다시 계산했습니다. 건축물대장 높이를 우선 사용하고, 높이값이 없으면 층수×3.2m로 추정합니다. 건물 바닥 고도는 DSM 주변 표고로 추정합니다. 건물의 지붕 세부 형상과 안뜰은 단순화했습니다. 계산 반경 400m, 건물 표시 약 250m, 방향 간격 2°입니다. 브이월드 부산 자료 밖 건물, 근거리 수목과 승강장은 모델 범위에 포함되지 않습니다. 일부 건물 3D는 자료가 확보된 건물의 차폐를 보여주고, 연간·월간 발전량에는 지형 모델을 사용합니다. 지형 기반 3D는 정류장 주변 약 300m의 지형과 2° 간격의 지형 차폐를 사용합니다. 모든 모델에서 수목·승강장에 의한 근거리 음영은 반영하지 않습니다. 기준 발전량 데이터는 2021.12~2022.11 기상 조건과 정남향·경사 30°·높이 3 m·시스템 효율 75% 기준입니다. 화면의 기본 효율은 60%이며, 입력한 효율을 데이터 기준인 75%와 비교해 발전량에 적용합니다. 겨울은 12~2월 90일 기준입니다. </li>
+<li>국토교통부 <a href="https://www.data.go.kr/data/15083092/fileData.do">GIS건물통합정보</a> 부산 원본(2026.11.09, 공공누리 제1유형)을 적용한 3D는 9,268개 정류장에서 볼 수 있습니다. 높이값을 사용할 수 있는 정류장 9,264곳의 발전량을 다시 계산했습니다. 건축물대장 높이를 우선 사용하고, 높이값이 없으면 층수×3.2m로 추정합니다. 건물 바닥 고도는 DSM 주변 표고로 추정합니다. 건물의 지붕 세부 형상과 안뜰은 단순화했습니다. 계산 반경 400m, 건물 표시 약 250m, 방향 간격 2°입니다. 브이월드 부산 자료 밖 건물, 근거리 수목과 승강장은 모델 범위에 포함되지 않습니다. 일부 건물 3D는 자료가 확보된 건물의 차폐를 보여주고, 연간·월간 발전량에는 지형 모델을 사용합니다. 지형 기반 3D는 정류장 주변 약 300m의 지형과 2° 간격의 지형 차폐를 사용합니다. 기준 건물 모델의 근거리 수목·승강장 음영은 아래의 별도 추정으로 보완합니다. 기준 발전량 데이터는 2021.12~2022.11 기상 조건과 정남향·경사 30°·높이 3 m·시스템 효율 75% 기준입니다. 화면의 기본 효율은 60%이며, 입력한 효율을 데이터 기준인 75%와 비교해 발전량에 적용합니다. 겨울은 12~2월 90일 기준입니다. </li>
 <li>교량·고가철도 음영은 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>의 <a href="https://download.geofabrik.de/asia/south-korea.html">한국 지도 추출본</a>(2026.11.24 KST)에서 교량으로 표시된 도로·철도·보행교를 사용합니다. 청록색은 상판의 추정 폭입니다. <a href="./bridge-expanded.js">교량 모델 데이터</a>는 ODbL에 따라 제공합니다. 기본 밑면 높이는 도로교 6 m, 고가철도 8 m, 보행교 5 m로 추정합니다. 전수 점검에서 확인한 역사·승강장·교량 면과 고가 후보를 보완했습니다. 기존 고가 구간과 이어지는 후보는 도로교 6 m, 철도교 8 m 밑면을 추정 적용합니다. 높이 근거가 부족한 시설은 황토색 점선으로 표시하며, 구조물 높이를 입력하면 음영을 계산합니다. 역사와 승강장은 공개지도 윤곽을 사용합니다. 구조물 높이 보정은 정류장별로 저장되며, 시작·끝 높이로 경사를 만들고 차음벽이나 별도로 그린 역사·벽체도 계산에 넣습니다. 수동 추가 구조물은 직육면체 형태로 단순화합니다. 30분 간격의 월 대표일 직달광 변화로 기존 발전량을 보정하며, 버튼으로 교량 반영 전후를 비교할 수 있습니다.</li>
-<li>위치 보정은 같은 브라우저에 저장됩니다. 보정 위치에서 400 m 이내 건물 차폐를 다시 계산합니다. 지형 차폐는 원본 정류장의 모델을 사용하고, 패널 지면 높이는 주변 지형 격자에서 보간합니다. 보정 발전량은 월 대표일의 정남향 30° 패널에 입사하는 직달광 변화로 기존 월별 발전량을 보정한 추정치입니다. 위치·구조물을 보정한 정류장은 목록과 발전량 CSV에도 보정 결과를 표시합니다. 지형 차폐 CSV는 지형만 포함합니다.</li>
+<li>위치 보정은 같은 브라우저에 저장됩니다. 보정 위치에서 400 m 이내 건물 차폐를 다시 계산합니다. 지형 차폐는 원본 정류장의 모델을 사용하고, 패널 지면 높이는 주변 지형 격자에서 보간합니다. 보정 발전량은 월 대표일의 정남향 30° 패널에 입사하는 직달광 변화로 기존 월별 발전량을 보정한 추정치입니다. 목록·상세·발전량 CSV에는 동일한 발전량 계산을 적용합니다. 현재 원본 데이터는 월별 직달광과 산란광을 따로 제공하지 않아 보정값에 오차가 있을 수 있습니다. 지형 차폐 CSV는 지형만 포함합니다.</li>
 <li>건물 윤곽 비교는 지도 위에 3D 모델의 GIS건물통합정보 외곽선을 표시합니다. 점선은 높이 미상, 주황색 면은 높이 또는 층수가 있는 경우이며, 범위 내 윤곽은 높이와 관계없이 표시합니다. 배경지도나 로드뷰의 시점과 원본 자료의 시점에 따라 차이가 날 수 있습니다.</li>
 <li>높이와 층수가 모두 미상인 건물은 지면에 윤곽만 표시하며 건물 차폐 계산에서 제외합니다.<span id="unknownBuildingNote" hidden></span></li>
 <li>태양 경로는 선택한 월의 15일을 기준으로 00:00~23:30(KST)을 30분 단위로 표시합니다. 기존 시각별 차폐 자료만 있는 모형은 가장 가까운 기존 계산 시각의 차폐 여부를 사용합니다.</li>
 <li>수목(가로수·주변 수관) 음영 추정은 <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta &amp; World Resources Institute(WRI) Canopy Height Maps v2 (DINOv3, 약 1 m 해상도)</a> 공개 데이터(CC BY 4.0)를 <a href="./scripts/build_tree_data.py">전수 자동화 스크립트</a>로 추출한 <a href="./tree-data.js">수목 모델 데이터</a>를 사용합니다. 정류장 반경 30 m 내 패널 높이(3 m) 초과 수관의 2° 방위별 차폐 고도와 반경 28 m 내 수관 클러스터를 계산합니다. ‘수목 음영(위성)’을 켜면 지형·건물·교량에 가리지 않은 직달광 중 수목 차폐 고도 이하 구간에 수목 유형별 계절 차폐율을 적용해 발전량을 보정합니다(기본값 낙엽수: 5~10월 75%·11~4월 20%, 혼합: 75%·35%, 상록수: 80%·75%, 정류장별 브라우저 저장). 원천 위성영상(주로 2018~2019년, 부산 일부 구역은 3~4월 촬영) 특성상 신설·전정 가로수나 3월 낙엽기 소형 가로수는 누락될 수 있으므로 최종 후보지는 로드뷰와 현장 확인이 필요합니다.</li>
-<li>배터리 용량 기본값은 972.8 Wh, 일일 소비량은 40 Wh/일입니다. 연속 흐림, 시간대별 충방전, 배터리 노화와 방전 제한은 반영하지 않습니다. 조회 결과 CSV는 정류장별 추가 손실과 월별 직접 입력값을 적용하기 전의 모델 값을 내보냅니다.</li>
+<li>배터리 용량 기본값은 972.8 Wh, 일일 소비량은 40 Wh/일입니다. 연속 흐림, 시간대별 충방전, 배터리 노화와 방전 제한은 반영하지 않습니다. 조회 결과 CSV의 발전량에는 현재 음영 설정, 추가 손실 및 월별 직접 입력값이 적용됩니다. 모델 음영 손실률은 추가 손실 및 직접 입력 적용 전의 모형과 무음영 기준을 비교한 값입니다.</li>
 </ul></details></footer>
 </main>
 </div>
@@ -1069,28 +1068,43 @@ function matchesTree(s,filter){
  if(filter==='none')return r===0;
  return true;
 }
-function editedOutput(s){
- if(!structuresByStop.has(s.id)&&!savedLocations.has(s.id)&&!savedTreeTypes.has(s.id))return null;
- const {monthlyWh,loss}=siteGeneration(s);
- return {months:monthlyWh.map(wh=>wh/1000),annual:monthlyWh.reduce((a,b)=>a+b,0)/1000,
-  winter:monthlyWh.slice(0,3).reduce((a,b)=>a+b,0)/90,loss};
-}
-function queryResults(){
+function queryResults(order){
  const raw=$('q').value.trim(), q=raw.toLowerCase().replace(/\s/g,'');
- const matchNumber=/^\d{5}$/.test(q), model=$('model').value, treeF=$('treeFilter').value, order=$('order').value;
- const winters=new Map();
- function winter(s){if(!winters.has(s.id))winters.set(s.id,editedOutput(s)?.winter??s.winter*generationScale());return winters.get(s.id);}
+ const matchNumber=/^\d{5}$/.test(q), model=$('model').value, treeF=$('treeFilter').value;
  return stops.filter(s=>(state.district===null||s.district===state.district)
   && matchesModel(s,model) && matchesTree(s,treeF)
   && (!q||(matchNumber?s.ars===q:[s.ars,s.name,s.id].some(v=>v.toLowerCase().replace(/\s/g,'').includes(q)))))
  .sort((a,b)=>{
-  if(order==='winter')return winter(a)-winter(b)||a.id.localeCompare(b.id);
   if(order==='name')return a.name.localeCompare(b.name,'ko')||a.id.localeCompare(b.id);
   return (a.ars||'99999').localeCompare(b.ars||'99999')||a.name.localeCompare(b.name,'ko')||a.id.localeCompare(b.id);
  });
 }
+function orderByWinter(matchingStops){
+ return matchingStops.map(stop=>({stop,winter:winterDailyAverage(siteGeneration(stop).monthlyWh)}))
+  .sort((a,b)=>a.winter-b.winter||a.stop.id.localeCompare(b.stop.id)).map(({stop})=>stop);
+}
+let winterSortRequest=0, sortingWinter=false;
+
+function updateResults(){
+ const request=++winterSortRequest;
+ const order=$('order').value;
+ results=queryResults(order==='winter'?'ars':order);
+ sortingWinter=false;
+ if(order!=='winter')return;
+ if(results.every(generationCached)){
+  results=orderByWinter(results);
+  return;
+ }
+ sortingWinter=true;
+ prepareGeneration(results,()=>request===winterSortRequest).then(()=>{
+  if(request!==winterSortRequest)return;
+  results=orderByWinter(results);
+  sortingWinter=false;
+  renderList(true);
+ });
+}
+
 function renderList(resetScroll){
- const scale=generationScale();
  const frag=document.createDocumentFragment();
  const slice=results.slice(state.page*pageSize,(state.page+1)*pageSize);
  for(const s of slice){
@@ -1100,7 +1114,7 @@ function renderList(resetScroll){
   const middle=document.createElement('span'),title=document.createElement('strong'),temp=document.createElement('span');
   title.textContent=s.name;temp.className='sub';temp.textContent=names(s.district)+' · '+s.id;middle.append(title,temp);
   const measure=document.createElement('span');measure.className='measure';
-  measure.textContent=decimal(editedOutput(s)?.winter??s.winter*scale)+' Wh/일';
+  measure.textContent=decimal(winterDailyAverage(siteGeneration(s).monthlyWh))+' Wh/일';
   if(s.detailed){ const tag=document.createElement('span');tag.className='dot detail';tag.title='건물 음영 상세 분석';tag.setAttribute('aria-label','건물 음영 상세 분석');measure.prepend(tag); }
   if(treeModel){
    const r=treeModel.risk[treeIndex.get(s.id)]??0;
@@ -1111,11 +1125,11 @@ function renderList(resetScroll){
  if(!slice.length){const p=document.createElement('p');p.className='empty-note';p.textContent='검색 조건에 맞는 정류장이 없습니다.';frag.append(p);}
  $('results').replaceChildren(frag);if(resetScroll)$('results').scrollTop=0;
  const n=results.length,max=Math.max(1,Math.ceil(n/pageSize));
- $('resultCount').textContent=count(n)+'곳 · 겨울 일평균 '+state.power*60+' W · 효율 '+state.efficiency+'% 기준';
+ $('resultCount').textContent=count(n)+'곳 · 겨울 일평균 '+state.power*60+' W · 효율 '+state.efficiency+'% 기준'+(sortingWinter?' · 정렬 계산 중':'');
  $('page').textContent=(state.page+1)+' / '+max;$('back').disabled=state.page<=0;$('next').disabled=state.page+1>=max;
 }
 function refresh(resetScroll=true){
- results=queryResults();
+ updateResults();
  $('exportHorizon').disabled=!results.length;
  const model=$('model').value, treeF=$('treeFilter').value;
  const filtered=state.district!==null||Boolean($('q').value.trim())||model!=='all'||treeF!=='all';
@@ -1228,6 +1242,8 @@ new ResizeObserver(()=>{
  paintMap();
 }).observe(mapFrame);
 const daysByMonth=monthNames.map(month=>new Date(Date.UTC(month===12?2021:2022,month,0)).getUTCDate());
+const winterDays=daysByMonth.slice(0,3).reduce((sum,days)=>sum+days,0);
+const winterDailyAverage=monthlyWh=>monthlyWh.slice(0,3).reduce((sum,wh)=>sum+wh,0)/winterDays;
 const barButtons=monthNames.map((m,i)=>{
  const button=document.createElement('button'),track=document.createElement('span'),base=document.createElement('i'),net=document.createElement('i');
  const label=document.createElement('span'),average=document.createElement('span');
@@ -1296,7 +1312,7 @@ function drawProfile(updateScene=true){
    :'수목(위성 1m 추정): 반경 15 m 및 남측 25 m 내 3 m 이상 수관 미감지'+acq+leafOffNote;
  }
  const {reference,monthlyWh}=generation;
- const winterWh=monthlyWh.slice(0,3).reduce((sum,wh)=>sum+wh,0)/daysByMonth.slice(0,3).reduce((sum,days)=>sum+days,0);
+ const winterWh=winterDailyAverage(monthlyWh);
  const annualWh=monthlyWh.reduce((sum,wh)=>sum+wh,0);
  const dailyAnnualWh=annualWh/daysByMonth.reduce((sum,days)=>sum+days,0);
  putUnit('annual',decimal(annualWh/1000),'kWh');
@@ -1395,7 +1411,7 @@ const monthlyInputs=monthNames.map((month,index)=>{
   const overrides=[...(monthlyOverridesByStop.get(state.selection)??Array(12).fill(null))];
   overrides[index]=input.value===''?null:input.valueAsNumber;
   monthlyOverridesByStop.set(state.selection,overrides);
-  drawProfile(false);
+  renderGeneration();
  });
  input.addEventListener('blur',()=>{
   if(!input.validity.valid)input.value=monthlyOverridesByStop.get(state.selection)?.[index]??'';
@@ -1405,13 +1421,12 @@ const monthlyInputs=monthNames.map((month,index)=>{
 
 function siteGeneration(stop){
  const scale=generationScale()*1000;
- const corrected=correctedScene(stop);
- const modeled=corrected?.monthly;
- const baseline=(modeled??stop.months).map(kWh=>kWh*scale);
+ const modeled=correctedGeneration(stop);
+ const modeledKwh=modeled??stop.months;
+ const baseline=modeledKwh.map(kWh=>kWh*scale);
  const reference=stop.base.map(kWh=>kWh*scale);
- const baselineTotal=baseline.reduce((sum,value)=>sum+value,0);
- const referenceTotal=reference.reduce((sum,value)=>sum+value,0);
- const loss=modeled&&referenceTotal?100*(1-baselineTotal/referenceTotal):stop.loss;
+ const referenceTotal=stop.base.reduce((sum,value)=>sum+value,0);
+ const loss=referenceTotal?100*(1-modeledKwh.reduce((sum,value)=>sum+value,0)/referenceTotal):stop.loss;
  const rates=treeShadeByStop.get(stop.id)??defaultTreeShade;
  const overrides=monthlyOverridesByStop.get(stop.id);
  const monthlyWh=baseline.map((wh,index)=>{
@@ -1494,7 +1509,7 @@ treeShadeInputs.forEach((input,index)=>{
   rates[index]=input.valueAsNumber;
   if(id)treeShadeByStop.set(id,rates);
   else defaultTreeShade=rates;
-  drawProfile(false);
+  renderGeneration();
  });
  input.addEventListener('blur',()=>{
   if(!input.validity.valid)input.value=(treeShadeByStop.get(state.selection)??defaultTreeShade)[index];
@@ -1502,6 +1517,7 @@ treeShadeInputs.forEach((input,index)=>{
 });
 
 function renderGeneration(){
+ if($('order').value==='winter')updateResults();
  drawProfile(false);
  renderList(false);
 }
@@ -1528,14 +1544,34 @@ $('resetSimulation').addEventListener('click',()=>{
  treeShadeByStop.delete(state.selection);monthlyOverridesByStop.delete(state.selection);
  renderGeneration();
 });
-$('export').addEventListener('click',()=>{
- const scale=generationScale();
- const header=['정류장번호(ARS)','내부ID','정류장명','구군','위도','경도','분석 유형','패널 W','연간 kWh','겨울 평균 Wh/일','연간 음영 손실 %','수목 음영 위험(위성)','남측 수목 최대높이(m)','남측 수관 피복(%)','수목 위성 촬영일','일사량 기준 ID',...monthNames.map(m=>m+'월 kWh'),'시스템 발전 효율 %'];
- const rows=results.map(s=>{const out=editedOutput(s),loc=savedLocations.get(s.id)??s,tr=treeInfo(s);return [s.ars,s.id,s.name,names(s.district),loc.lat,loc.lon,s.detailed?'건물 음영 포함':'지형 추정',state.power*60,(out?.annual??s.annual*scale).toFixed(3),(out?.winter??s.winter*scale).toFixed(2),out?.loss??s.loss,tr?treeRiskNames[tr.risk]:'',tr?tr.southMaxH:'',tr?tr.southPct:'',tr?.acqDate??'',s.reference,...(out?.months??s.months.map(x=>x*scale)).map(x=>x.toFixed(4)),state.efficiency]});
+$('export').addEventListener('click',async()=>{
+ const button=$('export'), exportedStops=[...results], label=button.textContent;
+ const sortByWinter=$('order').value==='winter';
+ if(!exportedStops.length)return;
+ button.disabled=true;
+ button.textContent='CSV 계산 중…';
+ try{
+  await prepareGeneration(exportedStops,()=>true);
+  exportGenerationCsv(sortByWinter?orderByWinter(exportedStops):exportedStops);
+ }finally{
+  button.textContent=label;
+  button.disabled=false;
+ }
+});
+function exportGenerationCsv(stopsForExport){
+ const header=['정류장번호(ARS)','내부ID','정류장명','구군','위도','경도','분석 유형','패널 W','연간 kWh','겨울 평균 Wh/일','모델 음영 손실 %','수목 음영 위험(위성)','남측 수목 최대높이(m)','남측 수관 피복(%)','수목 위성 촬영일','일사량 기준 ID',...monthNames.map(m=>m+'월 kWh'),'시스템 발전 효율 %'];
+ const rows=stopsForExport.map(stop=>{
+  const {monthlyWh,loss}=siteGeneration(stop);
+  const annual=monthlyWh.reduce((sum,wh)=>sum+wh,0)/1000;
+  const location=selectedLocation(stop), tree=treeInfo(stop);
+  return [stop.ars,stop.id,stop.name,names(stop.district),location.lat,location.lon,stop.detailed?'건물 음영 포함':'지형 추정',
+   state.power*60,annual.toFixed(3),winterDailyAverage(monthlyWh).toFixed(2),loss.toFixed(2),tree?treeRiskNames[tree.risk]:'',
+   tree?.southMaxH??'',tree?.southPct??'',tree?.acqDate??'',stop.reference,...monthlyWh.map(wh=>(wh/1000).toFixed(4)),state.efficiency];
+ });
  const csv=[header,...rows].map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
  const href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=href;a.download='ECOBIT_Busan_Stops_'+state.power*60+'W.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),3000);
-});
+}
 
 const canvas=$('scene'), orbit=$('orbit'), rad=Math.PI/180;
 const sceneStep=30, sceneSampleCount=1440/sceneStep;
@@ -1545,9 +1581,9 @@ function currentScene(){
  if(!stop)return null;
  return correctedScene(stop)??baseScene(stop);
 }
-function baseScene(stop){
+function baseScene(stop,includeMeshes=true){
  const id=stop.id;
- const registry=viewVworld(stop);
+ const registry=viewVworld(stop,includeMeshes);
  if(registry)return registry;
  const model=data.scenes[id]??data.partialScenes?.[id];
  const terrain=terrainScene(stop);
@@ -1579,13 +1615,14 @@ async function loadVworld(){
  vworldIndex=new Map(stops.map((s,i)=>[s.id,i]));
 }
 
-function viewVworld(stop){
+function viewVworld(stop,includeMeshes=true){
  const i=vworldIndex.get(stop.id);
  if(!vworld||!data.vworld.ids[stop.id])return null;
  if(vworldCache?.id===stop.id)return vworldCache;
  const terrain=terrainScene(stop);
  const angles=terrainProfile(stop.id).angles.map((a,j)=>Math.max(a,vworld.horizon[i*180+j]/2));
  const sun=terrain.sun.map(month=>month.map(([alt,az])=>[alt,az,alt>0&&alt<=terrainObstruction(angles,az)]));
+ if(!includeMeshes)return {...terrain,sun};
  const x0=vworld.coordinates[2*i], y0=vworld.coordinates[2*i+1],z0=vworld.station_ground[i];
  const a=vworld.rotation[i]*rad, ca=Math.cos(a),sa=Math.sin(a), meshes=[];
  let missing=0;
@@ -1630,7 +1667,10 @@ function terrainObstruction(angles,azimuth){
  return angles[index]*(1-fraction)+angles[(index+1)%horizonSamples]*fraction;
 }
 
-function sunPosition(month,minutesKst,lon,lat){
+const solarTimes=new Map();
+function solarTime(month,minutesKst){
+ const key=month*1440+minutesKst;
+ if(solarTimes.has(key))return solarTimes.get(key);
  const year=month===12?2021:2022;
  const minutes=Date.UTC(year,month-1,15,-9,minutesKst)/60000;
  const cycle=(angle,turn)=>((angle%turn)+turn)%turn;
@@ -1646,10 +1686,18 @@ function sunPosition(month,minutesKst,lon,lat){
  const dec=Math.asin(Math.sin(eps)*Math.sin(apparent)),y=Math.tan(eps/2)**2,l=mean*rad;
  const correction=4/rad*(y*Math.sin(2*l)-2*ecc*Math.sin(anomaly)+4*ecc*y*Math.sin(anomaly)*Math.cos(2*l)
   -.5*y*y*Math.sin(4*l)-1.25*ecc*ecc*Math.sin(2*anomaly));
- const hour=(cycle(cycle(minutes,1440)+correction+lon*4,1440)/4-180)*rad, phi=lat*rad;
- const sine=Math.sin(phi)*Math.sin(dec)+Math.cos(phi)*Math.cos(dec)*Math.cos(hour);
+ const solar={sinDec:Math.sin(dec),cosDec:Math.cos(dec),tanDec:Math.tan(dec),
+  minutes:cycle(minutes,1440)+correction};
+ solarTimes.set(key,solar);
+ return solar;
+}
+function sunPosition(month,minutesKst,lon,lat){
+ const {sinDec,cosDec,tanDec,minutes}=solarTime(month,minutesKst);
+ const localMinutes=((minutes+lon*4)%1440+1440)%1440;
+ const hour=(localMinutes/4-180)*rad, phi=lat*rad;
+ const sine=Math.sin(phi)*sinDec+Math.cos(phi)*cosDec*Math.cos(hour);
  const altitude=Math.asin(Math.max(-1,Math.min(1,sine)))/rad;
- const azimuth=cycle(Math.atan2(Math.sin(hour),Math.cos(hour)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))/rad+180,360);
+ const azimuth=(Math.atan2(Math.sin(hour),Math.cos(hour)*Math.sin(phi)-tanDec*Math.cos(phi))/rad+540)%360;
  return [altitude,azimuth];
 }
 
@@ -1809,10 +1857,6 @@ function buildingViewAt(stop,location,buildings,terrain,move){
   if(move&&Math.hypot(Math.max(bounds[0]-x,x-bounds[2],0),Math.max(bounds[1]-y,y-bounds[3],0))<=250){
    meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method]);
   }
-  if(method==='structure-outline'){
-   const outline=ring.map(([x,y])=>project(x,y,site.patch?groundAt(site.patch,x,y)+.3:.3));
-   c.setLineDash([4,3]);line([...outline,outline[0]],'#936216',1.4);c.setLineDash([]);continue;
-  }
   if(method==='unknown'){missing++;continue;}
   if(contains&&!move)continue;
   known++;
@@ -1922,7 +1966,11 @@ function treeAnglesAt(stop,location){
   if(rise<=0)continue;
   const d=Math.hypot(rx,ry);
   if(d>35)continue;
-  if(d<=r){angles.fill(Math.max(angles[0],Math.atan2(rise,Math.max(.6,d/2))/rad));continue;}
+  if(d<=r){
+   const elev=Math.atan2(rise,Math.max(.6,d/2))/rad;
+   for(let b=0;b<angles.length;b++)angles[b]=Math.max(angles[b],elev);
+   continue;
+  }
   const centerAz=(Math.atan2(rx,ry)/rad+360)%360;
   const halfSpan=Math.asin(Math.min(1,r/d))/rad;
   const elev=Math.atan2(rise,Math.max(.6,d-r))/rad;
@@ -2197,10 +2245,14 @@ function structureBands(decks,az){
  return bands;
 }
 
-function bridgeBlocks(deck,alt,az){
- const dx=Math.sin(az*rad),dy=Math.cos(az*rad);
+function bridgeRay(alt,az){
+ return [Math.sin(az*rad),Math.cos(az*rad),Math.tan(alt*rad)];
+}
+function bridgeBlocks(deck,[dx,dy,risePerMeter]){
+ const [west,south,east,north]=deck.bounds;
+ if((dx>0&&east<0)||(dx<0&&west>0)||(dy>0&&north<0)||(dy<0&&south>0))return false;
  const [gx,gy]=deck.gradient??[0,0];
- const slope=Math.tan(alt*rad)-gx*dx-gy*dy;
+ const slope=risePerMeter-gx*dx-gy*dy;
  const rise=deck.base-3;
  let from=0,to=buildingRadius;
  if(Math.abs(slope)<1e-10){
@@ -2215,20 +2267,61 @@ function bridgeBlocks(deck,alt,az){
  return insideFootprint(deck.ring,startX,startY)||rayHit(deck.ring,startX,startY,dx,dy)<=to-from;
 }
 
-function correctedScene(stop){
+// Retain only monthly totals between stops. Detailed 3D meshes are needed for the selected stop.
+const correctedMonthlyCache=new Map();
+function correctionKey(stop,location){
+ return [stop.id,location.lat,location.lon,bridgeEnabled,treeEnabled,treeTypeFor(stop),
+  Boolean(treeModel),Boolean(vworld),infraWays.length,structureRevision].join(':');
+}
+function generationCached(stop){
+ return correctedMonthlyCache.get(stop.id)?.key===correctionKey(stop,selectedLocation(stop));
+}
+
+async function prepareGeneration(stopsToPrepare,isCurrent){
+ // Check again if a data layer or shade setting changed during a batch.
+ while(isCurrent()){
+  const pending=stopsToPrepare.filter(stop=>!generationCached(stop));
+  if(!pending.length)return;
+  let deadline=performance.now()+20;
+  for(const stop of pending){
+   correctedGeneration(stop);
+   if(performance.now()<deadline)continue;
+   await new Promise(resolve=>setTimeout(resolve,0));
+   if(!isCurrent())return;
+   deadline=performance.now()+20;
+  }
+ }
+}
+
+function correctedGeneration(stop){
+ const location=selectedLocation(stop);
+ const key=correctionKey(stop,location);
+ const cached=correctedMonthlyCache.get(stop.id);
+ if(cached?.key===key)return cached.monthly;
+ if(correctionCache?.locationKey===key){
+  correctedMonthlyCache.set(stop.id,{key,monthly:correctionCache.monthly});
+  return correctionCache.monthly;
+ }
+ return correctedScene(stop,false);
+}
+
+function correctedScene(stop,includeMeshes=true){
  const adjusted=savedLocations.get(stop.id);
  const location=adjusted??stop;
+ const key=correctionKey(stop,location);
+ if(includeMeshes&&correctionCache?.locationKey===key)return correctionCache;
  const structures=bridgeEnabled?infraSegments(stop,location):[];
  const decks=structures.filter(deck=>deck.height>0);
  const treeAngles=treeEnabled&&treeModel?treeAnglesAt(stop,location):null;
  const hasTreeHorizon=Boolean(treeAngles&&treeAngles.some(a=>a>0));
- const treeClusterCount=treeEnabled&&treeModel?(treeInfo(stop)?.clusters.length??0):0;
+ const treeClusterCount=includeMeshes&&treeEnabled&&treeModel?(treeInfo(stop)?.clusters.length??0):0;
  const treeType=treeTypeFor(stop);
- if(!structures.length&&!hasTreeHorizon&&!treeClusterCount&&(!adjusted||!vworld))return null;
- const key=[stop.id,location.lat,location.lon,bridgeEnabled,treeEnabled,treeType,Boolean(treeModel),Boolean(vworld),structureRevision].join(':');
- if(correctionCache?.locationKey===key)return correctionCache;
+ if(!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!adjusted||!vworld)){
+  correctedMonthlyCache.set(stop.id,{key,monthly:null});
+  return null;
+ }
  const terrain=terrainScene(stop);
- const source=baseScene(stop);
+ const source=baseScene(stop,includeMeshes);
  let model={...source};
  let baselineSun=source.sun;
  if(adjusted&&vworld){
@@ -2238,7 +2331,10 @@ function correctedScene(stop){
   baselineSun=modeledSun(stop,previous.angles);
   model={...terrain,...moved,sun:modeledSun(location,moved.angles),registry:true};
  }
- const bridgeIsBlocked=(alt,az)=>decks.some(deck=>bridgeBlocks(deck,alt,az));
+ const bridgeIsBlocked=(alt,az)=>{
+  const ray=bridgeRay(alt,az);
+  return decks.some(deck=>bridgeBlocks(deck,ray));
+ };
  const sun=(decks.length||hasTreeHorizon)?model.sun.map(month=>month.map(([alt,az,blocked])=>{
   const solidBlocked=blocked||(alt>0&&decks.length&&bridgeIsBlocked(alt,az));
   const treeBlocked=!solidBlocked&&alt>0&&hasTreeHorizon&&alt<=terrainObstruction(treeAngles,az);
@@ -2249,6 +2345,8 @@ function correctedScene(stop){
   const change=transmittedDirect(sun[i],monthNum,treeType)-transmittedDirect(baselineSun[i],monthNum,treeType);
   return change===0?value:Math.max(0,Math.min(Math.max(value,stop.base[i]),value+stop.base[i]*change));
  }):null;
+ correctedMonthlyCache.set(stop.id,{key,monthly});
+ if(!includeMeshes)return monthly;
  const structMeshes=structures.length?structures.filter(deck=>
   Math.hypot(Math.max(deck.bounds[0],-deck.bounds[2],0),Math.max(deck.bounds[1],-deck.bounds[3],0))<=250)
   .map(deck=>[deck.ring,deck.base,deck.height,!deck.height?'structure-outline':deck.role==='wall'||deck.way.custom?'barrier':'bridge',deck.gradient]):[];
@@ -2560,7 +2658,10 @@ function drawHorizonProfile(sun,merged,path,site){
  const treePeak=treeAngles?Math.max(...treeAngles):0;
  if(decks.length){
   $('horizonSummary').textContent+=' · 구조물 상단 최대 '+decimal(peakDeck)+'°';
-  if(aboveHorizon)$('terrainCheck').textContent+=' · '+(decks.some(d=>bridgeBlocks(d,sun[0],sun[1]))?'구조물에 가림':'구조물 직달광 통과');
+  if(aboveHorizon){
+  const ray=bridgeRay(sun[0],sun[1]);
+  $('terrainCheck').textContent+=' · '+(decks.some(deck=>bridgeBlocks(deck,ray))?'구조물에 가림':'구조물 직달광 통과');
+ }
  }
  if(treeAngles&&treePeak>0){
   $('horizonSummary').textContent+=' · 수목 최대 '+decimal(treePeak)+'°';
