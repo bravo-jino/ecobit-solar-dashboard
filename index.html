@@ -237,6 +237,8 @@ body{padding-left:164px}
 .map.is-adjusting svg{cursor:crosshair}
 .analysis-building{fill:#d484261a;stroke:#a85907;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .is-editing-building .analysis-building{pointer-events:visiblePainted;cursor:crosshair;fill:#d4842620}
+.is-editing-building .analysis-building.supplemental{pointer-events:none}
+.analysis-building.supplemental{stroke:#285fdb;fill:#285fdb24}
 .analysis-building.chosen{stroke:#265bd2;stroke-width:3;fill:#265bd240}
 .analysis-building.unknown{stroke-dasharray:4 2;fill:transparent}
 .analysis-bridge.unverified{fill:#a96c1620;stroke:#936216;stroke-dasharray:5 3}
@@ -644,6 +646,7 @@ body{padding-left:164px}
 <li>교량·고가철도 음영은 <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL</a>의 <a href="https://download.geofabrik.de/asia/south-korea.html">한국 지도 추출본</a>(2026.11.24 KST)에서 교량으로 표시된 도로·철도·보행교를 사용합니다. 청록색은 상판의 추정 폭입니다. <a href="./bridge-expanded.js">교량 모델 데이터</a>는 ODbL에 따라 제공합니다. 기본 밑면 높이는 도로교 6 m, 고가철도 8 m, 보행교 5 m로 추정합니다. 전수 점검에서 확인한 역사·승강장·교량 면과 고가 후보를 보완했습니다. 기존 고가 구간과 이어지는 후보는 도로교 6 m, 철도교 8 m 밑면을 추정 적용합니다. 높이 근거가 부족한 시설은 황토색 점선으로 표시하며, 구조물 높이를 입력하면 음영을 계산합니다. 역사와 승강장은 공개지도 윤곽을 사용합니다. 구조물 높이 보정은 정류장별로 저장되며, 시작·끝 높이로 경사를 만들고 차음벽이나 별도로 그린 역사·벽체도 계산에 넣습니다. 수동 추가 구조물은 직육면체 형태로 단순화합니다. 30분 간격의 월 대표일 직달광 변화로 기존 발전량을 보정하며, 버튼으로 교량 반영 전후를 비교할 수 있습니다.</li>
 <li>위치 보정은 같은 브라우저에 저장됩니다. 보정 위치에서 400 m 이내 건물 차폐를 다시 계산합니다. 지형 차폐는 원본 정류장의 모델을 사용하고, 패널 지면 높이는 주변 지형 격자에서 보간합니다. 보정 발전량은 월 대표일의 정남향 30° 패널에 입사하는 직달광 변화로 기존 월별 발전량을 보정한 추정치입니다. 목록·상세·발전량 CSV에는 동일한 발전량 계산을 적용합니다. 현재 원본 데이터는 월별 직달광과 산란광을 따로 제공하지 않아 보정값에 오차가 있을 수 있습니다. 지형 차폐 CSV는 지형만 포함합니다.</li>
 <li>건물 윤곽 비교는 지도 위에 3D 모델의 GIS건물통합정보 외곽선을 표시합니다. 점선은 높이 미상, 주황색 면은 높이 또는 층수가 있는 경우이며, 범위 내 윤곽은 높이와 관계없이 표시합니다. 배경지도나 로드뷰의 시점과 원본 자료의 시점에 따라 차이가 날 수 있습니다.</li>
+<li>해운대역 푸르지오더원과 해운대 경동리인뷰2차의 동별 윤곽과 높이는 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL 1.0</a> (2026.12.03 추출)의 등록값을 사용합니다. 보완 윤곽은 2D 지도에 파란색으로 표시합니다.</li>
 <li>높이와 층수가 모두 미상인 건물은 지면에 윤곽만 표시하며 건물 차폐 계산에서 제외합니다.<span id="unknownBuildingNote" hidden></span></li>
 <li>태양 경로는 선택한 월의 15일을 기준으로 00:00~23:30(KST)을 30분 단위로 표시합니다. 기존 시각별 차폐 자료만 있는 모형은 가장 가까운 기존 계산 시각의 차폐 여부를 사용합니다.</li>
 <li>수목(가로수·주변 수관) 음영 추정은 <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta &amp; World Resources Institute(WRI) Canopy Height Maps v2 (DINOv3, 약 1 m 해상도)</a> 공개 데이터(CC BY 4.0)를 <a href="./scripts/build_tree_data.py">전수 자동화 스크립트</a>로 추출한 <a href="./tree-data.js">수목 모델 데이터</a>를 사용합니다. 정류장 반경 30 m 내 패널 높이(3 m) 초과 수관의 2° 방위별 차폐 고도와 반경 28 m 내 수관 클러스터를 계산합니다. ‘수목 음영(위성)’을 켜면 지형·건물·교량에 가리지 않은 직달광 중 수목 차폐 고도 이하 구간에 수목 유형별 계절 차폐율을 적용해 발전량을 보정합니다(기본값 낙엽수: 5~10월 75%·11~4월 20%, 혼합: 75%·35%, 상록수: 80%·75%, 정류장별 브라우저 저장). 원천 위성영상(주로 2018~2019년, 부산 일부 구역은 3~4월 촬영) 특성상 신설·전정 가로수나 3월 낙엽기 소형 가로수는 누락될 수 있으므로 최종 후보지는 로드뷰와 현장 확인이 필요합니다.</li>
@@ -2018,6 +2021,36 @@ function terrainScene(stop){
 let buildingBounds=null, nearbyCache=null, correctionCache=null;
 const buildingRadius=400;
 
+// Building footprints and mapped heights from OpenStreetMap, ODbL 1.0.
+const haeundaeBuildingFootprints=[
+ {way:1388256719,name:"해운대역 푸르지오더원",height:143,ring:[[129.1606133,35.1630865],[129.1605785,35.1631854],[129.1606748,35.1632992],[129.1605973,35.163343],[129.1605087,35.1632383],[129.1604079,35.1632953],[129.1603338,35.1632078],[129.1603911,35.1631753],[129.1604371,35.163045]]},
+ {way:1388256720,name:"해운대역 푸르지오더원",height:143,ring:[[129.1607939,35.1634472],[129.160759,35.1635461],[129.1608553,35.1636599],[129.1607779,35.1637037],[129.1606892,35.163599],[129.1605885,35.163656],[129.1605143,35.1635685],[129.1605717,35.163536],[129.1606176,35.1634057]]},
+ {way:1388256721,name:"해운대역 푸르지오더원",height:139,ring:[[129.1604735,35.1634505],[129.160283,35.1632459],[129.1601848,35.163307],[129.1603752,35.1635117]]},
+ {way:1388256722,name:"해운대 경동리인뷰2차",height:141,ring:[[129.1612278,35.1632601],[129.16138,35.1634285],[129.1611243,35.1635828],[129.160995,35.1634396],[129.1611227,35.1633626],[129.1610999,35.1633373]]},
+ {way:1388256723,name:"해운대 경동리인뷰2차",height:144,ring:[[129.1611353,35.1631418],[129.1607523,35.1629347],[129.1606601,35.1630487],[129.1608237,35.1631371],[129.1607808,35.1631901],[129.1608872,35.1632477],[129.1609413,35.1631809],[129.1610542,35.163242]]},
+ {way:1388256724,name:"해운대 경동리인뷰2차",height:145,ring:[[129.1608067,35.1627483],[129.1603854,35.1625111],[129.160295,35.1626184],[129.1605311,35.1627513],[129.1604995,35.1627888],[129.1606848,35.1628931]]},
+ {way:1388256725,name:"해운대 경동리인뷰2차",height:122,ring:[[129.1602406,35.162673],[129.1599072,35.1630698],[129.1600099,35.1631274],[129.1601918,35.1629108],[129.1603307,35.1629887],[129.1604222,35.1628797],[129.1603025,35.1628125],[129.1603623,35.1627413]]}
+];
+const haeundaeBuildingBounds=box(haeundaeBuildingFootprints.flatMap(building=>building.ring));
+
+function supplementalBuildings(stop,location){
+ const [west,south,east,north]=haeundaeBuildingBounds;
+ // Broad geographic filter before projecting footprints to the stop's local metre coordinates.
+ if(location.lon<west-.006||location.lon>east+.006||location.lat<south-.006||location.lat>north+.006)return [];
+ const [locationEast,locationNorth]=stopOffset(stop,location);
+ const buildings=[];
+ for(const {way,name,height,ring:coordinates} of haeundaeBuildingFootprints){
+  const ring=coordinates.map(([lon,lat])=>stopOffset(stop,{lon,lat}));
+  const bounds=box(ring);
+  if(!withinBuildingRadius(bounds,locationEast,locationNorth))continue;
+  const [left,bottom,right,top]=bounds;
+  const {patch}=terrainScene(stop);
+  const base=groundAt(patch,(left+right)/2,(bottom+top)/2)-patch[60];
+  buildings.push({way,name,height,ring,bounds,base,method:'height',supplemental:true});
+ }
+ return buildings;
+}
+
 function buildingMap(stop){
  if(nearbyCache?.id===stop.id)return nearbyCache;
  if(!buildingBounds){
@@ -2144,6 +2177,14 @@ function paintBuildingOutlines(stop){
   if(buildingEditor)buildingPaths.push(svgEl('path',{d,class:'analysis-building '+method+(buildingChoice===b.id?' chosen':''),'data-building':b.id}));
   else pathByMethod[method].push(d);
  }
+ if(show)for(const building of supplementalBuildings(stop,location)){
+  const points=building.ring.map(([x,y])=>{
+   const ll=offsetLocation(stop,x,y);
+   return point(ll.lon,ll.lat).map(n=>n.toFixed(4)).join(',');
+  });
+  buildingPaths.push(svgEl('path',{d:'M'+points.join('L')+'Z',class:'analysis-building supplemental',
+   'aria-label':building.name+' · 공개지도 보완 윤곽'}));
+ }
  const outlines=Object.entries(pathByMethod).filter(([,paths])=>paths.length)
   .map(([method,paths])=>svgEl('path',{d:paths.join(''),class:'analysis-building '+method}));
  outlines.push(...buildingPaths);
@@ -2213,7 +2254,7 @@ function buildingViewAt(stop,location,buildings,terrain,move){
   const contains=insideFootprint(ring,x,y);
   if(contains)overlap++;
   if(move&&Math.hypot(Math.max(bounds[0]-x,x-bounds[2],0),Math.max(bounds[1]-y,y-bounds[3],0))<=250){
-   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method,undefined,building.id]);
+   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method,undefined,building.id,building.name]);
   }
   if(method==='unknown'){missing++;continue;}
   if(contains&&!move)continue;
@@ -2675,9 +2716,10 @@ function correctedScene(stop,includeMeshes=true){
  const hasTreeHorizon=Boolean(treeAngles&&treeAngles.some(a=>a>0));
  const treeClusterCount=includeMeshes&&treeEnabled&&treeModel?(treeInfo(stop)?.clusters.length??0):0;
  const treeType=treeTypeFor(stop);
- const nearby=vworld&&(adjusted||buildingCorrections.size)?buildingMap(stop).buildings:null;
+ const supplements=vworld?supplementalBuildings(stop,location):[];
+ const nearby=vworld&&(adjusted||buildingCorrections.size||supplements.length)?buildingMap(stop).buildings:null;
  const hasBuildingCorrection=nearby?.some(b=>buildingCorrections.has(b.id));
- if(!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!nearby||(!adjusted&&!hasBuildingCorrection))){
+ if(!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!nearby||(!adjusted&&!hasBuildingCorrection&&!supplements.length))){
   if(!draft)correctedMonthlyCache.set(stop.id,{key,monthly:null});
   return null;
  }
@@ -2685,11 +2727,11 @@ function correctedScene(stop,includeMeshes=true){
  const source=baseScene(stop,includeMeshes);
  let model={...source};
  let baselineSun=source.sun;
- if(nearby&&(adjusted||hasBuildingCorrection)){
+ if(nearby&&(adjusted||hasBuildingCorrection||supplements.length)){
   const previous=buildingViewAt(stop,stop,nearby,terrain,false);
-  const moved=buildingViewAt(stop,location,nearby.map(correctedBuilding),terrain,true);
+  const moved=buildingViewAt(stop,location,[...nearby.map(correctedBuilding),...supplements],terrain,true);
   baselineSun=modeledSun(stop,previous.angles);
-  model={...terrain,...moved,sun:modeledSun(location,moved.angles),registry:true};
+  model={...terrain,...moved,sun:modeledSun(location,moved.angles),registry:true,supplementCount:supplements.length};
  }
  const bridgeIsBlocked=(alt,az)=>{
   const ray=bridgeRay(alt,az);
@@ -2827,6 +2869,7 @@ function renderSolarScene(){
  $('sceneNote').hidden=!model.locationKey&&(model.registry||stop.detailed)&&!model.overlap;
  $('sceneNote').textContent=model.locationKey
   ?[model.moved?'보정 좌표에서 건물 차폐를 계산했습니다. 지형 차폐는 원본 기준입니다.':'',
+    model.supplementCount?'해운대역 주변 건물 '+count(model.supplementCount)+'동을 OpenStreetMap 윤곽과 등록 높이로 보완했습니다.':'',
     model.bridgeCount?'교량·고가철도 및 사용자가 추가한 구조물 '+count(model.bridgeCount)+'개 구간을 음영 계산에 포함했습니다. 3D 점선은 패널 지면 기준면에서 상판 밑면까지의 높이입니다. 보정한 상판은 진한 청록색 테두리로 표시합니다.':'',
     model.outlineCount?'높이 확인이 필요한 구조물 '+count(model.outlineCount)+'개를 황토색 점선으로 표시했습니다.':'',
     model.treeCount?'위성(CHMv2)으로 감지한 반경 28 m 내 수목 클러스터 '+count(model.treeCount)+'곳을 초록색으로 표시했습니다.':'',
@@ -2890,15 +2933,16 @@ function updateBuildingHover(){
  if(!hit?.building){hideBuildingHover();return;}
  const mesh=hit.building;
  if(mesh!==hoveredBuilding){
-  const [ring,,height,method,,id]=mesh;
+  const [ring,,height,method,,id,name]=mesh;
   const [west,south,east,north]=box(ring);
   const dx=(west+east)/2,dy=(south+north)/2;
   const distance=Math.hypot(dx,dy);
   const direction=buildingDirections[(Math.round(Math.atan2(dx,dy)/rad/45)+8)%8];
   const correction=id===undefined?null:buildingCorrections.get(id);
   const hasHeight=method!=='unknown'&&Number.isFinite(height)&&height>0;
-  const heightSource=correction?.height!=null?'보정값':method==='floors'?'층수 기반 추정':method==='height'?'원본 높이 자료':'모델 추정';
-  buildingTooltip.firstElementChild.textContent=hasHeight?'건물 높이 '+decimal(height)+' m · '+heightSource:'건물 높이 미상';
+  const heightSource=name?'OpenStreetMap 등록 높이':correction?.height!=null?'보정값':method==='floors'?'층수 기반 추정':method==='height'?'원본 높이 자료':'모델 추정';
+  const heightText=hasHeight?'건물 높이 '+decimal(height)+' m · '+heightSource:'건물 높이 미상';
+  buildingTooltip.firstElementChild.textContent=name?name+' · '+heightText:heightText;
   buildingTooltip.lastElementChild.textContent=distance<1?'건물 윤곽 중심이 정류장 위치와 인접':'정류장 기준 '+direction+'쪽 약 '+Math.round(distance)+' m';
   canvas.classList.add('over-building');
   hoveredBuilding=mesh;
