@@ -424,19 +424,18 @@ body{padding-left:164px}
 .analysis-position .location-state[data-state="message"]{background:#fff0df;color:#754313}
 .analysis-position .location-tools{padding-top:8px;border-top:1px solid #d7e4f9}
 .analysis-shade{display:grid;gap:6px}
-.shade-layer{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,40%);align-items:center;gap:7px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.shade-layer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,40%) 74px;align-items:center;gap:7px 10px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .shade-layer-heading,.shade-layer-actions,.shade-edit{display:flex;align-items:center;gap:6px}
 .shade-layer [hidden]{display:none}
 .shade-layer-heading{font-size:13px;font-weight:700;min-width:0}
 .shade-layer-heading small{color:var(--muted);font-size:11px;font-weight:500}
 .shade-layer-heading svg,.shade-edit svg{color:#285fdb;flex:none}
-.shade-layer-actions{grid-column:3;justify-content:flex-start;flex-wrap:wrap;min-width:0}
-.shade-toggle{position:relative;grid-column:2;display:grid;place-items:center;width:44px;height:34px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer}
-.shade-toggle::before,.shade-toggle::after{content:"";grid-area:1/1}
-.shade-toggle::before{width:38px;height:22px;border-radius:12px;background:#64748b}
-.shade-toggle::after{width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(-8px)}
-.shade-toggle[aria-checked="true"]::before{background:var(--accent)}
-.shade-toggle[aria-checked="true"]::after{transform:translateX(8px)}
+.shade-layer-actions{grid-column:2;justify-content:flex-start;flex-wrap:wrap;min-width:0}
+.shade-toggle{grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-height:34px;padding:0;border:0;border-radius:6px;background:none;color:#4c607c;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.shade-toggle-track{display:grid;place-items:center;flex:none;width:38px;height:22px;border-radius:12px;background:#64748b}
+.shade-toggle-track::after{content:"";width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(-8px)}
+.shade-toggle[aria-checked="true"] .shade-toggle-track{background:var(--accent)}
+.shade-toggle[aria-checked="true"] .shade-toggle-track::after{transform:translateX(8px)}
 .shade-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .shade-toggle:disabled{opacity:.42;cursor:default}
 .shade-layer-actions :is(button,select){min-height:32px}
@@ -445,8 +444,9 @@ body{padding-left:164px}
 .shade-layer select{max-width:100%}
 .shade-layer #buildingCorrectionForm{grid-column:1/-1;margin:0}
 @media(max-width:460px){
- .shade-layer{grid-template-columns:minmax(0,1fr) 44px}
- .shade-layer-actions{grid-column:1/-1}
+ .shade-layer{grid-template-columns:minmax(0,1fr) 74px}
+ .shade-layer-actions{grid-column:1/-1;grid-row:2}
+ .shade-toggle{grid-column:2;grid-row:1}
 }
 .analysis-notes summary,.analysis-corrections summary,#locationHistory summary{width:fit-content;color:#264c86;cursor:pointer;font-size:12px;font-weight:700}
 .analysis-corrections{border-top:1px solid var(--line);padding-top:8px}
@@ -524,10 +524,10 @@ body{padding-left:164px}
   <h3 id="analysisShadeTitle">음영 계산</h3>
   <div class="shade-layer">
    <div class="shade-layer-heading"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16h20M5 20V10m14 10V10M2 13c7 0 7-6 10-6s3 6 10 6"/></svg><span>교량·고가철도</span></div>
-   <button type="button" class="shade-toggle" id="bridgeShade" role="switch" aria-label="교량·고가철도 음영 반영" aria-checked="true"></button>
    <div class="shade-layer-actions">
     <button type="button" class="control shade-edit" id="editStructures" aria-expanded="false" aria-controls="structureEditor"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13.5 6.5 4 4M5 19l4-.8L20 7.2 16.8 4 5.8 15 5 19Z"/></svg>높이 조정</button>
    </div>
+   <button type="button" class="shade-toggle" id="bridgeShade" role="switch" aria-label="교량·고가철도 음영 적용" aria-checked="true"><span>적용</span><span class="shade-toggle-track" aria-hidden="true"></span></button>
  <section id="structureEditor" hidden aria-label="교량·고가철도 높이 조정">
   <div class="structure-picker">
    <label for="structureSelect">조정할 구조물</label>
@@ -552,10 +552,10 @@ body{padding-left:164px}
   </div>
   <div class="shade-layer">
    <div class="shade-layer-heading"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-5 7h2l-5 7h16l-5-7h2l-5-7Zm0 14v4"/></svg><span>수목 <small>위성 추정</small></span></div>
-   <button type="button" class="shade-toggle" id="treeShadeToggle" role="switch" aria-label="수목 음영 반영" aria-checked="false" disabled></button>
    <div class="shade-layer-actions">
     <select id="treeTypeSelect" class="sort" aria-label="선택 정류장 수목 유형" ><option value="deciduous">낙엽수 (겨울 20%)</option><option value="mixed">수목: 혼합 (겨울 35%)</option><option value="evergreen">수목: 상록수 (겨울 75%)</option></select>
    </div>
+   <button type="button" class="shade-toggle" id="treeShadeToggle" role="switch" aria-label="수목 음영 적용" aria-checked="false" disabled><span>적용</span><span class="shade-toggle-track" aria-hidden="true"></span></button>
   </div>
   <div class="shade-layer">
    <div class="shade-layer-heading"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 21V8l7-4v17m0-12 5 3v9M9 11v1m0 3v1m6-2v1"/></svg><span>건물</span></div>
