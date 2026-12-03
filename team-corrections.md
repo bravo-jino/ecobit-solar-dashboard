@@ -11,3 +11,9 @@ Cloudflare Pages의 운영 프로젝트에서 다음 설정을 사용합니다.
 기존 보정은 GitHub Pages에서 **내 보정 내보내기**로 내려받고 팀 주소의 **기존 보정 가져오기**로 가져옵니다. 이전 이력은 파일에 보관됩니다. 팀 DB에는 가져온 좌표와 가져온 계정 및 시각이 기록됩니다. 팀에서 이미 편집한 정류장은 건너뜁니다.
 
 건물 보정은 선택한 외곽선을 동서·남북으로 평행 이동하고 높이를 조정합니다. 현재 건물 데이터 버전과 연결됩니다. 건물 데이터 파일을 갱신하면 기존 외곽선 식별자와 대조해 매핑을 검증한 뒤 버전을 변경합니다.
+
+## Workers Builds로 배포하는 경우
+
+Cloudflare 배포 명령이 `npx wrangler deploy`인 프로젝트는 저장소의 `wrangler.toml`과 `worker.js`를 사용합니다. 프로젝트 이름은 `ecobit-solar-dashboard`입니다. Wrangler가 정적 파일을 준비한 뒤 Worker와 함께 배포합니다.
+
+첫 배포 후 Workers 프로젝트의 런타임 설정에서 `CORRECTIONS_DB`와 위 Access 변수를 연결합니다. Workers Builds의 빌드 변수 대신 Worker 런타임 변수에 설정합니다. 팀 주소에서 `/api/corrections` 호출이 인증된 계정으로 JSON을 반환하는지 확인합니다.
