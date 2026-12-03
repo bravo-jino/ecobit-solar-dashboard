@@ -379,6 +379,11 @@ body{padding-left:164px}
 .building-correction .export{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:700}
 .building-correction .export:hover:not(:disabled){background:#1f4db6}
 .building-correction fieldset:disabled{opacity:.55}
+.scene-building-highlight{position:absolute;inset:0;pointer-events:none;background:#285fdb55}
+.scene-building-tooltip{position:absolute;z-index:1;max-width:calc(100% - 16px);padding:7px 10px;border:1px solid #a7bdec;border-radius:8px;background:#fff;color:#203978;box-shadow:0 3px 12px #1c396725;font-size:12px;pointer-events:none}
+.scene-building-tooltip strong,.scene-building-tooltip span{display:block}
+.scene-building-tooltip span{color:#465b7c}
+.model-stage canvas.over-building{cursor:crosshair}
 </style>
 </head>
 <body>
@@ -607,7 +612,7 @@ body{padding-left:164px}
     <span id="playbackTime" class="playback-time">12:00 KST</span>
   </div>
   <div class="solar-body" id="sceneBody" hidden>
-    <div class="model-stage"><canvas id="scene" aria-label="정류장 주변 3D 건물 모형과 태양 경로"></canvas><span class="drag-hint">드래그하여 회전</span></div>
+    <div class="model-stage"><canvas id="scene" aria-label="정류장 주변 3D 건물 모형과 태양 경로"></canvas><div id="sceneBuildingHighlight" class="scene-building-highlight" hidden aria-hidden="true"></div><div id="sceneBuildingTooltip" class="scene-building-tooltip" hidden><strong></strong><span></span></div><span class="drag-hint">드래그하여 회전 · 건물에 마우스를 올려 정보 확인</span></div>
     <aside class="pad solar-info">
       <span class="badge" id="sceneType"></span><span class="sub" id="solarDate"></span>
       <strong id="sunState" aria-live="polite"></strong>
@@ -1926,7 +1931,7 @@ function viewVworld(stop,includeMeshes=true){
    ring.push([dx*ca-dy*sa,dx*sa+dy*ca]);
   }
   if(!method)missing++;
-  meshes.push([ring,base,h,method===1?'height':method===2?'floors':'unknown']);
+  meshes.push([ring,base,h,method===1?'height':method===2?'floors':'unknown',undefined,b]);
  }
  return vworldCache={...terrain,id:stop.id,sun,meshes,angles,missing,registry:true,overlap:vworld.marks[3*i+2]};
 }
@@ -2208,7 +2213,7 @@ function buildingViewAt(stop,location,buildings,terrain,move){
   const contains=insideFootprint(ring,x,y);
   if(contains)overlap++;
   if(move&&Math.hypot(Math.max(bounds[0]-x,x-bounds[2],0),Math.max(bounds[1]-y,y-bounds[3],0))<=250){
-   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method]);
+   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method,undefined,building.id]);
   }
   if(method==='unknown'){missing++;continue;}
   if(contains&&!move)continue;
@@ -2795,6 +2800,7 @@ function renderSolarScene(){
  $('scenePending').hidden=Boolean(stop);
  $('unknownBuildingNote').hidden=true;
  if(!stop){
+  clearBuildingHover();
   playbackKey='';
   finishedPlayback=false;
   resumePlayback=false;
@@ -2862,16 +2868,64 @@ $('detailToggle').addEventListener('click',()=>{
 $('findStop').addEventListener('click',()=>{
  requestAnimationFrame(()=>$('q').focus());
 });
-let angleStart=null;
+const buildingTooltip=$('sceneBuildingTooltip'), buildingHighlight=$('sceneBuildingHighlight');
+const buildingDirections=['북','북동','동','남동','남','남서','서','북서'];
+let angleStart=null, scenePointer=null, sceneHitFaces=[], hoveredBuilding=null;
+
+function hideBuildingHover(){
+ buildingTooltip.hidden=true;
+ buildingHighlight.hidden=true;
+ canvas.classList.remove('over-building');
+ hoveredBuilding=null;
+}
+function clearBuildingHover(){
+ scenePointer=null;
+ hideBuildingHover();
+}
+function updateBuildingHover(){
+ if(!scenePointer||angleStart)return;
+ const rect=canvas.getBoundingClientRect();
+ const x=scenePointer[0]-rect.left, y=scenePointer[1]-rect.top;
+ const hit=sceneHitFaces.find(({points})=>insideFootprint(points,x,y));
+ if(!hit?.building){hideBuildingHover();return;}
+ const mesh=hit.building;
+ if(mesh!==hoveredBuilding){
+  const [ring,,height,method,,id]=mesh;
+  const [west,south,east,north]=box(ring);
+  const dx=(west+east)/2,dy=(south+north)/2;
+  const distance=Math.hypot(dx,dy);
+  const direction=buildingDirections[(Math.round(Math.atan2(dx,dy)/rad/45)+8)%8];
+  const correction=id===undefined?null:buildingCorrections.get(id);
+  const hasHeight=method!=='unknown'&&Number.isFinite(height)&&height>0;
+  const heightSource=correction?.height!=null?'보정값':method==='floors'?'층수 기반 추정':method==='height'?'원본 높이 자료':'모델 추정';
+  buildingTooltip.firstElementChild.textContent=hasHeight?'건물 높이 '+decimal(height)+' m · '+heightSource:'건물 높이 미상';
+  buildingTooltip.lastElementChild.textContent=distance<1?'건물 윤곽 중심이 정류장 위치와 인접':'정류장 기준 '+direction+'쪽 약 '+Math.round(distance)+' m';
+  canvas.classList.add('over-building');
+  hoveredBuilding=mesh;
+ }
+ buildingHighlight.style.clipPath='polygon('+hit.points.map(([px,py])=>px+'px '+py+'px').join(',')+')';
+ buildingHighlight.hidden=false;
+ buildingTooltip.hidden=false;
+ const width=buildingTooltip.offsetWidth,height=buildingTooltip.offsetHeight;
+ buildingTooltip.style.left=Math.max(8,Math.min(rect.width-width-8,x+14))+'px';
+ buildingTooltip.style.top=Math.max(8,Math.min(rect.height-height-8,y+14))+'px';
+}
+
 canvas.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
+ clearBuildingHover();
  angleStart=[e.clientX,Number(orbit.value)];canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
- if(!angleStart)return;
- orbit.value=((angleStart[1]+(e.clientX-angleStart[0])*.8+540)%360)-180;
- drawScene();
+ if(angleStart){
+  orbit.value=((angleStart[1]+(e.clientX-angleStart[0])*.8+540)%360)-180;
+  drawScene();
+ }else if(e.pointerType!=='touch'){
+  scenePointer=[e.clientX,e.clientY];
+  updateBuildingHover();
+ }
 });
+canvas.addEventListener('pointerleave',clearBuildingHover);
 canvas.addEventListener('lostpointercapture',()=>{angleStart=null;});
 new ResizeObserver(drawScene).observe(canvas);
 
@@ -2935,23 +2989,32 @@ function drawScene(){
   line([project(-150,d,0),project(150,d,0)],'#ccd9f3');
  }
  }
- const faces=[];
- for(const [ring,base,height,method,[gx,gy]=[0,0]] of site.meshes){
+ const faces=[], flatBuildingFaces=[];
+ for(const mesh of site.meshes){
+  const [ring,base,height,method,[gx,gy]=[0,0]]=mesh;
   if(ring.length<3)continue;
   if(method==='structure-outline'){
    const outline=ring.map(([x,y])=>project(x,y,site.patch?groundAt(site.patch,x,y)+.3:.3));
    c.setLineDash([4,3]);line([...outline,outline[0]],'#936216',1.4);c.setLineDash([]);continue;
   }
-  if(method==='unknown'){line(ring.map(([x,y])=>project(x,y,base)),'#7794bf',1,'#e8edf6');continue;}
+  if(method==='unknown'){
+   const points=ring.map(([x,y])=>project(x,y,base));
+   line(points,'#7794bf',1,'#e8edf6');
+   flatBuildingFaces.push({points,building:mesh});
+   continue;
+  }
+  const building=['tree','barrier','bridge'].includes(method)?null:mesh;
   const top=ring.map(([x,y])=>project(x,y,base+gx*x+gy*y+height)),bottom=ring.map(([x,y])=>project(x,y,base+gx*x+gy*y));
   const treeColors=!isLeafOn&&tType==='deciduous'?['rgba(138,124,106,.42)','rgba(182,170,152,.34)']:!isLeafOn&&tType==='mixed'?['rgba(96,125,84,.68)','rgba(155,176,138,.62)']:['#2e7d47','#78c68b'];
   const colors=method==='tree'?treeColors:method==='barrier'?['#396367','#80acaf']:method==='bridge'?['#2a7767','#a5d6cb']:method==='height'?['#5573a1','#afc5e7']:method==='floors'?['#7796c3','#bbceed']:['#93a9cd','#d1def0'];
-  const face=(pts,color)=>faces.push([pts.reduce((total,p)=>total+p[2],0)/pts.length,pts,color]);
+  const face=(points,color)=>faces.push({depth:points.reduce((total,p)=>total+p[2],0)/points.length,points,color,building});
   for(let i=0;i<ring.length;i++){const j=(i+1)%ring.length;face([bottom[i],bottom[j],top[j],top[i]],colors[0]);}
   face(top,colors[1]);
  }
- faces.sort((x,y)=>y[0]-x[0]);
- for(const [,pts,color] of faces)line(pts,'#607da9',.35,color);
+ faces.sort((x,y)=>y.depth-x.depth);
+ for(const {points,color} of faces)line(points,'#607da9',.35,color);
+ sceneHitFaces=[...flatBuildingFaces,...faces].reverse();
+ updateBuildingHover();
  const edits=structuresByStop.get(state.selection);
  let marker=null;
  for(const deck of site.decks??[]){
