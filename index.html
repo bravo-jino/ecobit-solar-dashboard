@@ -259,6 +259,12 @@ body{padding-left:164px}
 .structure-point{fill:white;stroke:#08796f;stroke-width:2;pointer-events:none}
 .structure-letter{fill:#074c42;text-anchor:middle;dominant-baseline:central;font-size:11px;font-weight:700;pointer-events:none}
 .original-stop{fill:white;stroke:#294367;stroke-width:2;pointer-events:none}
+.is-adjusting .adjusted-stop{pointer-events:all;cursor:grab;touch-action:none}
+.location-badge{display:inline-block;color:#1748a7;background:#eaf0ff;border-radius:5px;padding:1px 6px;margin-left:6px;font-size:11px}
+#locationHistory{margin-top:8px}
+#locationHistory ol{margin:4px 0;padding-left:22px}
+#locationAccess{border:1px solid #cbd8ee;border-radius:12px;padding:20px;width:min(380px,90vw)}
+#locationAccess::backdrop{background:#17284666}
 .adjusted-stop{fill:#285fdb;stroke:white;stroke-width:2.5;pointer-events:none}
 .location-line{stroke:#294367;stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}
 /* Shared card typography and spacing */
@@ -412,8 +418,18 @@ body{padding-left:164px}
   </form>
   <p class="sub" id="structureFeedback" aria-live="polite"></p>
  </section>
+ <dialog id="locationAccess" aria-labelledby="locationAccessTitle">
+  <form id="locationAccessForm">
+   <h3 id="locationAccessTitle">위치 보정 잠금</h3>
+   <p class="sub" id="locationAccessHelp"></p>
+   <label>비밀번호 <input class="sort" id="locationPassword" type="password" minlength="4" maxlength="128" required></label>
+   <p class="sub" id="locationAccessError" role="status"></p>
+   <div class="location-actions"><button class="export" type="submit">계속</button><button id="cancelAccess" class="control" type="button">취소</button></div>
+  </form>
+ </dialog>
+ <details id="locationHistory" hidden><summary id="locationHistoryTitle">위치 보정 이력</summary><ol id="locationHistoryItems"></ol></details>
  <div class="location-tools" id="locationTools" hidden>
-  <p class="sub">쉘터 지붕이나 지주 위치를 지도에서 클릭하거나 좌표를 입력하세요. 원본 위치 반경 150 m 안에서 보정할 수 있습니다.</p>
+  <p class="sub">파란 핀을 끌거나 지도에서 새 위치를 선택하세요. 원본 기준 150 m 안에서 이동할 수 있습니다. 하단 결과를 확인한 뒤 보정 적용을 누르면 이력에 기록됩니다.</p>
   <div class="location-fields"><label>위도<input id="adjustLat" class="sort" type="number" step="any"></label><label>경도<input id="adjustLon" class="sort" type="number" step="any"></label></div>
   <div class="location-actions">
    <button type="button" class="export" id="saveLocation">보정 적용</button>
@@ -690,11 +706,18 @@ const tileZoom=k=>Math.log2(k*mercatorScale/512);
 const box=points=>[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
 const stopXY=new Map(stops.map(s=>[s.id,point(s.lon,s.lat)]));
 const locationKey='ecobit-busan-stop-locations-v1', locationLimit=150;
+const locationRecordKey='ecobit-busan-stop-location-records-v2';
+const locationHistory=new Map();
+const locationPasswordKey='ecobit-location-password-v1';
 let savedLocations=new Map(), locationDraft=null, compareOutlines=false, locationSelection=null;
 let bridgeEnabled=true, treeEnabled=true;
 let locationMessage='', modelLoading=true;
 try {
- for(const [id,location] of Object.entries(JSON.parse(localStorage.getItem(locationKey)??'{}'))){
+ const record=JSON.parse(localStorage.getItem(locationRecordKey)??'null');
+ for(const [id,entries] of Object.entries(record?.history??{})){
+  if(lookup.has(id)&&Array.isArray(entries))locationHistory.set(id,entries);
+ }
+ for(const [id,location] of Object.entries(record?.locations??JSON.parse(localStorage.getItem(locationKey)??'{}'))){
   const stop=lookup.get(id);
   if(stop&&validLocation(stop,location))savedLocations.set(id,location);
  }
@@ -714,6 +737,29 @@ function validLocation(stop,location){
    &&Math.hypot(...stopOffset(stop,location))<=locationLimit;
 }
 function selectedLocation(stop){return savedLocations.get(stop.id)??stop;}
+function previewLocation(stop){
+ return state.selection===stop.id?locationDraft?.point:null;
+}
+function formatLocation(location){
+ return location.lat.toFixed(6)+', '+location.lon.toFixed(6);
+}
+function renderLocationHistory(stop){
+ const entries=locationHistory.get(stop.id)??[];
+ $('locationHistory').hidden=!entries.length&&!savedLocations.has(stop.id);
+ $('locationHistoryTitle').textContent='위치 보정 이력 · '+(savedLocations.has(stop.id)?'보정됨':'원본 복원');
+ const items=entries.slice().reverse().map(entry=>{
+  const li=document.createElement('li');
+  li.textContent=new Date(entry.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' KST · '
+   +(entry.restored?'원본 복원':'보정 적용')+' · '+formatLocation(entry.from)+' → '+formatLocation(entry.to);
+  return li;
+ });
+ if(!items.length&&savedLocations.has(stop.id)){
+  const li=document.createElement('li');
+  li.textContent='기존 보정 · '+formatLocation(stop)+' → '+formatLocation(savedLocations.get(stop.id))+' · 저장 시각 미기록';
+  items.push(li);
+ }
+ $('locationHistoryItems').replaceChildren(...items);
+}
 function locationLine(stop,location){
  return '위도 '+location.lat.toFixed(6)+' · 경도 '+location.lon.toFixed(6)
   +' · 원본에서 '+decimal(Math.hypot(...stopOffset(stop,location)))+' m';
@@ -735,6 +781,7 @@ function locationPanel(){
  const confirmed=adjusted??stop;
  const preview=locationDraft?.point??confirmed;
  const editing=Boolean(locationDraft);
+ if(!editing)renderLocationHistory(stop);
  $('locationTools').hidden=!editing;
  $('adjustLocation').setAttribute('aria-expanded',String(editing));
  $('compareBuildings').disabled=!vworld;
@@ -775,8 +822,51 @@ function setLocationDraft(stop,location,fromMap){
   }
  }
  paintMap();
+ drawProfile();
 }
+const locationAccess=$('locationAccess');
+let locationUnlocked=false;
+$('cancelAccess').addEventListener('click',()=>locationAccess.close());
 $('adjustLocation').addEventListener('click',()=>{
+ if(!lookup.has(state.selection))return;
+ if(locationUnlocked){openLocationEditor();return;}
+ let configured=false;
+ try{configured=Boolean(localStorage.getItem(locationPasswordKey));}catch{}
+ $('locationAccessHelp').textContent=configured
+  ?'이 브라우저의 보정 비밀번호를 입력하세요.'
+  :'이 브라우저에서 사용할 보정 비밀번호를 4자 이상으로 설정하세요. 보정값과 이력은 이 브라우저에 저장됩니다.';
+ $('locationAccessError').textContent='';
+ $('locationPassword').value='';
+ locationAccess.showModal();
+});
+$('locationAccessForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const input=$('locationPassword');
+ const submit=event.submitter??event.currentTarget.querySelector('[type=submit]');
+ if(submit.disabled)return;
+ submit.disabled=true;
+ const password=input.value;
+ input.value='';
+ try{
+  const stored=localStorage.getItem(locationPasswordKey);
+  const salt=stored?.split(':')[0]??crypto.randomUUID();
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+password));
+  const record=salt+':'+Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,'0')).join('');
+  if(stored&&stored!==record){
+   $('locationAccessError').textContent='비밀번호가 일치하지 않습니다.';
+   input.focus();
+   return;
+  }
+  if(!locationAccess.open)return;
+  if(!stored)localStorage.setItem(locationPasswordKey,record);
+  locationUnlocked=true;
+  locationAccess.close();
+  openLocationEditor();
+ }catch{
+  $('locationAccessError').textContent='이 브라우저에서 보정 잠금을 사용할 수 없습니다.';
+ }finally{submit.disabled=false;}
+});
+function openLocationEditor(){
  const stop=lookup.get(state.selection);
  if(!stop)return;
  if(locationDraft){$('cancelLocation').click();return;}
@@ -790,7 +880,7 @@ $('adjustLocation').addEventListener('click',()=>{
  state.view={k,x:canvasW/2-x*k,y:canvasH/2-y*k};
  locationMessage='';
  paintMap();
-});
+}
 for(const id of ['adjustLat','adjustLon'])$(id).addEventListener('input',()=>{
  const stop=lookup.get(state.selection);
  if(stop&&locationDraft)setLocationDraft(stop,{lat:$('adjustLat').valueAsNumber,lon:$('adjustLon').valueAsNumber},false);
@@ -827,14 +917,33 @@ $('compareBuildings').addEventListener('click',()=>{
 });
 function applyLocation(location){
  const stop=lookup.get(state.selection);
- if(!stop)return;
+ if(!stop||!locationUnlocked||!locationDraft)return;
  if(location&&!validLocation(stop,location))return;
- if(location&&Math.hypot(...stopOffset(stop,location))>.02)savedLocations.set(stop.id,location);
- else savedLocations.delete(stop.id);
+ const from=selectedLocation(stop),to=location??stop;
+ const restored=Math.hypot(...stopOffset(stop,to))<=.02;
+ if(Math.hypot(...stopOffset(from,to))>.02){
+  const locations=new Map(savedLocations);
+  if(restored)locations.delete(stop.id);
+  else locations.set(stop.id,{lat:to.lat,lon:to.lon});
+  const history=new Map(locationHistory);
+  const point=({lat,lon})=>({lat,lon});
+  history.set(stop.id,[...(history.get(stop.id)??[]),{
+   at:new Date().toISOString(), from:point(from),to:point(to),restored
+  }]);
+  try{
+   localStorage.setItem(locationRecordKey,JSON.stringify({
+    locations:Object.fromEntries(locations),history:Object.fromEntries(history)
+   }));
+  }catch{
+   locationMessage='보정 이력을 저장할 수 없습니다. 브라우저 저장 설정을 확인하세요.';
+   paintMap();
+   return;
+  }
+  savedLocations=locations;
+  locationHistory.set(stop.id,history.get(stop.id));
+ }
  locationDraft=null;
  locationMessage='';
- try{localStorage.setItem(locationKey,JSON.stringify(Object.fromEntries(savedLocations)));}
- catch{locationMessage='이 탭에 적용했습니다. 브라우저 설정 때문에 다시 열 때 복원되지 않습니다.';}
  refresh(false);
  $('adjustLocation').focus({preventScroll:true});
 }
@@ -844,6 +953,7 @@ $('cancelLocation').addEventListener('click',()=>{
  locationDraft=null;
  locationMessage='';
  paintMap();
+ drawProfile();
  $('adjustLocation').focus({preventScroll:true});
 });
 const poly=districtRings.map(rings=>rings.map(ring=>ring.map(([lon,lat])=>point(lon,lat))));
@@ -1010,7 +1120,7 @@ function paintMap(){
    const [ox,oy]=projected(stopXY.get(picked.id));
    marks.append(svgEl('line',{x1:ox,y1:oy,x2:x,y2:y,class:'location-line'}),
     svgEl('circle',{cx:ox,cy:oy,r:5,class:'original-stop'}),
-    svgEl('circle',{cx:x,cy:y,r:7,class:'adjusted-stop'}));
+    svgEl('circle',{cx:x,cy:y,r:locationDraft?11:7,class:'adjusted-stop'}));
   }else marks.append(svgEl('circle',{cx:x,cy:y,r:7.4,class:'position'}));
   const marker=svgEl('text',{x:x>canvasW*.72?x-12:x+12,y:y-10,'text-anchor':x>canvasW*.72?'end':'start',class:'map-label'});
   marker.textContent=(picked.ars?picked.ars+' · ':'')+picked.name;labels.append(marker);
@@ -1113,6 +1223,13 @@ function renderList(resetScroll){
   const num=document.createElement('span');num.className='ars'+(s.ars?'':' empty');num.textContent=s.ars||'번호 미제공';
   const middle=document.createElement('span'),title=document.createElement('strong'),temp=document.createElement('span');
   title.textContent=s.name;temp.className='sub';temp.textContent=names(s.district)+' · '+s.id;middle.append(title,temp);
+  if(savedLocations.has(s.id)||locationHistory.has(s.id)){
+   const badge=document.createElement('span');
+   badge.className='location-badge';
+   badge.textContent=savedLocations.has(s.id)?'보정됨':'원본 복원';
+   title.after(document.createTextNode(' '));
+   title.append(badge);
+  }
   const measure=document.createElement('span');measure.className='measure';
   measure.textContent=decimal(winterDailyAverage(siteGeneration(s).monthlyWh))+' Wh/일';
   if(s.detailed){ const tag=document.createElement('span');tag.className='dot detail';tag.title='건물 음영 상세 분석';tag.setAttribute('aria-label','건물 음영 상세 분석');measure.prepend(tag); }
@@ -1195,15 +1312,27 @@ let grab=null,suppress=false;
 $('geo').addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  if(e.pointerType==='mouse'&&e.target.closest('[data-district]'))e.preventDefault();
- grab={x:e.clientX,y:e.clientY,v:{...state.view},id:e.pointerId};
+ const movingPin=Boolean(locationDraft&&e.target.closest('.adjusted-stop'));
+ grab={x:e.clientX,y:e.clientY,v:{...state.view},id:e.pointerId,
+  stopId:state.selection,pin:movingPin?locationDraft.point:null};
+ if(movingPin)e.preventDefault();
  suppress=false;
 });
 $('geo').addEventListener('pointermove',e=>{
- if(!grab)return;
+ if(!grab||e.pointerId!==grab.id)return;
  if(!suppress && Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<6)return;
  if(!suppress)$('geo').setPointerCapture(grab.id);
  suppress=true;
  const rect=$('geo').getBoundingClientRect();
+ if(grab.pin){
+  if(!locationDraft||grab.stopId!==state.selection)return;
+  const stop=lookup.get(grab.stopId);
+  const [x,y]=point(grab.pin.lon,grab.pin.lat);
+  const [lon,lat]=coordinates(x+(e.clientX-grab.x)*canvasW/rect.width/grab.v.k,
+   y+(e.clientY-grab.y)*canvasH/rect.height/grab.v.k);
+  setLocationDraft(stop,{lon,lat},true);
+  return;
+ }
  state.view.x=grab.v.x+(e.clientX-grab.x)*canvasW/rect.width;
  state.view.y=grab.v.y+(e.clientY-grab.y)*canvasH/rect.height;paintMap();
 });
@@ -1274,8 +1403,9 @@ stopContextObserver.observe(dashboardRail);
 function drawProfile(updateScene=true){
  if(updateScene)renderSolarScene();
  const s=lookup.get(state.selection);
- const generation=s?siteGeneration(s):null;
- const adjusted=s&&savedLocations.get(s.id);
+ const draft=s&&previewLocation(s);
+ const generation=s?siteGeneration(s,draft):null;
+ const adjusted=draft||(s&&savedLocations.get(s.id));
  drawBattery(s,generation);
  boundaryHint.hidden=Boolean(s);
  $('pending').hidden=Boolean(s);$('profile').hidden=!s;
@@ -1299,7 +1429,7 @@ function drawProfile(updateScene=true){
   metaNodes.push(tbadge);
  }
  $('stopMeta').replaceChildren(...metaNodes);
- $('stopCoords').textContent=adjusted?'보정 좌표 · '+locationLine(s,adjusted):'위도 '+s.lat.toFixed(6)+' · 경도 '+s.lon.toFixed(6)+(s.edge&&s.district>=0?' · 경계 인접 배정':'');
+ $('stopCoords').textContent=adjusted?(draft?'미리보기 좌표 · ':'보정 좌표 · ')+locationLine(s,adjusted):'위도 '+s.lat.toFixed(6)+' · 경도 '+s.lon.toFixed(6)+(s.edge&&s.district>=0?' · 경계 인접 배정':'');
  const ref=lookup.get(s.reference);
  const refDistance=ref?Math.round(Math.hypot((s.lon-ref.lon)*91000,(s.lat-ref.lat)*111000)):0;
  $('source').textContent='일사량 기준 '+(ref?ref.name+(refDistance?' · 약 '+count(refDistance)+' m':''):'PVGIS ERA5');
@@ -1328,7 +1458,7 @@ function drawProfile(updateScene=true){
  const enoughWinter=winterWh>=state.dailyConsumption;
  const balance='겨울 평균이 일일 소비량 '+state.dailyConsumption+' Wh/일 '+(enoughWinter?'이상입니다.':'미만입니다.');
  const sceneModel=correctedScene(s);
- const extraNotes=[];
+ const extraNotes=draft?['보정 후보 좌표의 미리보기입니다.']:[];
  if(adjusted){
   extraNotes.push(generation.locationEstimate?'보정 위치의 건물 차폐를 반영한 발전량 추정치입니다.':modelLoading?'건물 데이터를 불러오는 동안 원본 발전량을 표시합니다.':'활용 가능한 높이 자료 범위에서는 원본 발전량을 표시합니다.');
  }
@@ -1419,9 +1549,9 @@ const monthlyInputs=monthNames.map((month,index)=>{
  return input;
 });
 
-function siteGeneration(stop){
+function siteGeneration(stop,preview=null){
  const scale=generationScale()*1000;
- const modeled=correctedGeneration(stop);
+ const modeled=preview?correctedScene(stop,true)?.monthly:correctedGeneration(stop);
  const modeledKwh=modeled??stop.months;
  const baseline=modeledKwh.map(kWh=>kWh*scale);
  const reference=stop.base.map(kWh=>kWh*scale);
@@ -1958,7 +2088,7 @@ function treeInfo(stop){
 function treeAnglesAt(stop,location){
  const info=treeInfo(stop);
  if(!info)return null;
- if(!savedLocations.has(stop.id))return info.horizon;
+ if(location.lat===stop.lat&&location.lon===stop.lon)return info.horizon;
  const [east,north]=stopOffset(stop,location);
  const angles=Array(180).fill(0);
  for(const [dx,dy,r,h] of info.clusters){
@@ -2306,7 +2436,8 @@ function correctedGeneration(stop){
 }
 
 function correctedScene(stop,includeMeshes=true){
- const adjusted=savedLocations.get(stop.id);
+ const draft=includeMeshes&&previewLocation(stop);
+ const adjusted=draft||savedLocations.get(stop.id);
  const location=adjusted??stop;
  const key=correctionKey(stop,location);
  if(includeMeshes&&correctionCache?.locationKey===key)return correctionCache;
@@ -2317,7 +2448,7 @@ function correctedScene(stop,includeMeshes=true){
  const treeClusterCount=includeMeshes&&treeEnabled&&treeModel?(treeInfo(stop)?.clusters.length??0):0;
  const treeType=treeTypeFor(stop);
  if(!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!adjusted||!vworld)){
-  correctedMonthlyCache.set(stop.id,{key,monthly:null});
+  if(!draft)correctedMonthlyCache.set(stop.id,{key,monthly:null});
   return null;
  }
  const terrain=terrainScene(stop);
@@ -2345,7 +2476,7 @@ function correctedScene(stop,includeMeshes=true){
   const change=transmittedDirect(sun[i],monthNum,treeType)-transmittedDirect(baselineSun[i],monthNum,treeType);
   return change===0?value:Math.max(0,Math.min(Math.max(value,stop.base[i]),value+stop.base[i]*change));
  }):null;
- correctedMonthlyCache.set(stop.id,{key,monthly});
+ if(!draft)correctedMonthlyCache.set(stop.id,{key,monthly});
  if(!includeMeshes)return monthly;
  const structMeshes=structures.length?structures.filter(deck=>
   Math.hypot(Math.max(deck.bounds[0],-deck.bounds[2],0),Math.max(deck.bounds[1],-deck.bounds[3],0))<=250)
