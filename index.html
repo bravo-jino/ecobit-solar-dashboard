@@ -423,6 +423,10 @@ body{padding-left:164px}
  .building-source{grid-template-columns:auto minmax(0,1fr)}
  .building-source .sub{grid-column:1/-1}
 }
+.report-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 10px}
+.station-report-button{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:750;white-space:nowrap}
+.control.station-report-button:hover:not(:disabled){background:#1f4fb9;border-color:#1f4fb9}
+#stationReportStatus:empty{display:none}
 </style>
 </head>
 <body>
@@ -539,7 +543,8 @@ body{padding-left:164px}
 </div>
 <section class="card pad stop-insight" id="insight" aria-label="정류장 발전량"><div id="pending" class="empty-note"><strong>정류장을 선택해 주세요</strong><p class="sub">목록이나 지도에서 선택하면 발전량과 배터리 결과를 확인할 수 있습니다.</p></div>
 <div id="profile" class="profile" hidden>
- <div><div class="row"><h2 id="stopTitle" tabindex="-1"></h2><span class="badge" id="mode"></span></div>
+ <div><div class="row"><h2 id="stopTitle" tabindex="-1"></h2><div class="report-actions"><span class="badge" id="mode"></span><button type="button" class="control station-report-button" id="downloadStationPdf">정류장 PDF 다운로드</button></div></div>
+ <p class="sub" id="stationReportStatus" role="status"></p>
  <div id="stopMeta" class="idline"></div><p class="sub" id="stopCoords"></p><p class="sub" id="source"></p><p class="sub" id="treeDetail" hidden></p>
  <div class="metrics">
   <div><span>연간 발전량</span><b id="annual"></b></div>
@@ -709,6 +714,7 @@ body{padding-left:164px}
 <script src="./terrain-data.js"></script>
 <script type="application/octet-stream" id="vworldData"></script>
 <script src="./building-data.js"></script>
+<script src="./station-report.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -1921,6 +1927,65 @@ function exportGenerationCsv(stopsForExport){
  const href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=href;a.download='ECOBIT_Busan_Stops_'+state.power*60+'W.csv';a.click();setTimeout(()=>URL.revokeObjectURL(href),3000);
 }
+
+$('downloadStationPdf').addEventListener('click',async()=>{
+ const stop=lookup.get(state.selection);
+ if(!stop)return;
+ const button=$('downloadStationPdf'),status=$('stationReportStatus');
+ button.disabled=true;
+ status.textContent='A4 보고서를 만드는 중입니다.';
+ try{
+  const draft=previewLocation(stop);
+  const location=draft??selectedLocation(stop);
+  const {monthlyWh,reference,loss,rates,overrides}=siteGeneration(stop,draft);
+  const {dailyConsumption,batteryCapacity,efficiency,power}=state;
+  const {first,shortages,minimum,annualWh}=batteryScenario(monthlyWh,dailyConsumption,batteryCapacity);
+  let scene=null;
+  const sceneCanvas=$('scene');
+  if(!$('sceneBody').hidden&&sceneCanvas.width&&sceneCanvas.height){
+   scene=document.createElement('canvas');
+   scene.width=sceneCanvas.width;
+   scene.height=sceneCanvas.height;
+   scene.getContext('2d').drawImage(sceneCanvas,0,0);
+  }
+  const layerSettings=[
+   bridgeEnabled?'교량·고가철도 켬':'교량·고가철도 끔',
+   treeEnabled?'수목 음영 켬':'수목 음영 끔'
+  ];
+  const customMonths=overrides?.filter(value=>value!=null).length??0;
+  if(customMonths)layerSettings.push('직접 입력 '+customMonths+'개월');
+  const report={
+   name:stop.name,id:stop.id,ars:stop.ars,district:names(stop.district),created:new Date(),
+   position:(draft?'미리보기 좌표':location!==stop?'보정 좌표':'정류장 좌표')+' · '+formatLocation(location),
+   source:$('source').textContent,
+   model:(buildingSource==='osm'?'OpenStreetMap':'브이월드')+' · '+$('mode').textContent,
+   annualWh,dailyWh:annualWh/daysByMonth.reduce((sum,days)=>sum+days,0),
+   winterWh:winterDailyAverage(monthlyWh),loss,monthly:monthlyWh,reference,months:monthNames,
+   scene,sceneHeading:$('solarDate').textContent+' · '+$('sunState').textContent,
+   sceneDetail:$('sunAltitude').textContent,
+   shortages,minimum,yearEnd:first.charge,autonomy:dailyConsumption?batteryCapacity/dailyConsumption:null,
+   batteryStatus:$('batteryStatus').textContent,power:power*60,capacity:batteryCapacity,consumption:dailyConsumption,efficiency,
+   lossSettings:'5~10월 '+decimal(rates[0])+'%  /  11~4월 '+decimal(rates[1])+'%',
+   layers:layerSettings.join('  /  ')
+  };
+  await document.fonts?.ready;
+  const pdf=await window.createStationReport(report);
+  const url=URL.createObjectURL(pdf);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download=('ECOBIT_'+(stop.ars||stop.id)+'_'+stop.name).replace(/[\\/:*?"<>|]/g,'-')+'.pdf';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  status.textContent='PDF 다운로드를 시작했습니다.';
+ }catch(error){
+  status.textContent='PDF를 만들지 못했습니다. 다시 시도해 주세요.';
+  console.error(error);
+ }finally{
+  button.disabled=false;
+ }
+});
 
 const canvas=$('scene'), orbit=$('orbit'), rad=Math.PI/180;
 const sceneStep=30, sceneSampleCount=1440/sceneStep;
