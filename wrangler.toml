@@ -10,3 +10,8 @@ command = "node scripts/stage-worker-assets.mjs"
 directory = "./worker-assets"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "CORRECTIONS_DB"
+database_name = "ecobit-solar"
+database_id = "d8f28155-1662-4de4-ad74-27b688e9ea41"

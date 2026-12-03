@@ -363,6 +363,22 @@ body{padding-left:164px}
   scroll-margin-top:calc(var(--mobile-nav-height, 44px) + 90px)
  }
 }
+
+/* Shared correction controls */
+.correction-toolbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
+.correction-toolbar #teamCorrectionStatus{margin:0 0 4px}
+.correction-toolbar #teamCorrectionStatus:empty{display:none}
+.correction-import{display:grid;gap:3px;max-width:100%;color:var(--muted);font-size:12px}
+.correction-import input{max-width:100%;min-width:0;width:260px}
+.correction-import input::file-selector-button{margin-right:7px;padding:4px 8px;border:1px solid #cbd8ee;border-radius:7px;background:#fff;color:var(--pine);cursor:pointer}
+.building-correction{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#f5f8ff}
+.building-correction #buildingCorrectionHelp{margin:0}
+.building-correction fieldset{min-width:0;margin:0;padding:0;border:0;display:grid;gap:9px}
+.building-correction .location-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,118px),1fr));gap:8px}
+.building-correction input{width:100%;min-width:0;padding:5px 8px;border:1px solid #cbd8ee;border-radius:7px;background:#fff}
+.building-correction .export{background:var(--pine);color:#fff;border-color:var(--pine);font-weight:700}
+.building-correction .export:hover:not(:disabled){background:#1f4db6}
+.building-correction fieldset:disabled{opacity:.55}
 </style>
 </head>
 <body>
@@ -392,12 +408,16 @@ body{padding-left:164px}
 <div class="map-credit" id="mapCredit" hidden><span id="vectorCredit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div></div>
 <div class="guide"><div class="legend"><span><i class="dot"></i>지형 추정</span><span><i class="dot detail"></i>건물 포함</span><span><i class="dot partial"></i>일부 건물</span><span><i class="dot current"></i>선택 정류장</span></div><span class="sub" id="boundaryHint">구·군 경계는 탐색용</span></div>
 <div class="location-panel" id="locationPanel" hidden>
- <p id="teamCorrectionStatus" class="sub" role="status"></p>
- <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
- <label id="importLocationLabel" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
- <button type="button" id="editBuilding" class="control" disabled>건물 보정</button>
- <form id="buildingCorrectionForm" class="location-tools" hidden>
-  <p id="buildingCorrectionHelp" class="sub">지도에서 보정할 건물 윤곽을 선택하세요.</p>
+ <div class="correction-toolbar">
+  <div>
+   <p id="teamCorrectionStatus" class="sub" role="status"></p>
+   <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
+   <label id="importLocationLabel" class="correction-import" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
+  </div>
+  <button type="button" id="editBuilding" class="control" aria-controls="buildingCorrectionForm" disabled>건물 보정</button>
+ </div>
+ <form id="buildingCorrectionForm" class="location-tools building-correction" aria-label="건물 보정" hidden>
+  <p id="buildingCorrectionHelp" class="sub" role="status">지도에서 보정할 건물 윤곽을 선택하세요.</p>
   <fieldset id="buildingCorrectionFields" disabled>
    <div class="location-fields">
     <label>동쪽 이동 (m)<input type="number" required min="-60" max="60" step="0.1" id="buildingEast"></label>
