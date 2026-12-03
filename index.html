@@ -104,7 +104,7 @@ body{padding-left:164px}
 .layout .map{width:auto;margin:0 var(--card-space);border-radius:12px}
 .layout .barline{border-bottom:0}
 .list-area .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-.filters select,.control,.export,.links a,.links button{border-radius:999px}
+.filters select,.control,.export,.links a,.links button{border-radius:8px}
 .result{padding-block:9px}
 .solar-header{background:white}
 .marker.partial,.dot.partial{fill:#8098cb;background:#8098cb}
@@ -386,8 +386,43 @@ body{padding-left:164px}
 .scene-building-tooltip strong,.scene-building-tooltip span{display:block}
 .scene-building-tooltip span{color:#465b7c}
 .model-stage canvas.over-building{cursor:crosshair}
-.building-source{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;font-size:12px}
-.building-source .sort{min-height:30px}
+.building-source{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 8px;flex:0 0 auto;max-width:100%;font-size:12px}
+.building-source label{font-weight:700;color:var(--ink)}
+.building-source .sub{grid-column:1/-1;text-align:right}
+.control,.export,.links a,.links button,.sort{min-height:32px;border-radius:8px}
+.control,.export,.links a,.links button{font-size:12px}
+.control:disabled,.export:disabled{opacity:.55;cursor:default}
+.control[aria-pressed=true],.control[aria-expanded=true],
+.location-panel .control[aria-pressed=true]{border-color:#a9c3f3;background:#eaf2ff;color:#194db6}
+.control:hover:not(:disabled),.links button:hover:not(:disabled){border-color:#a9c3f3}
+.stop-insight .metrics div{background:#f7f9fd;border:1px solid var(--line);border-radius:9px}
+.stop-insight .metrics div:nth-child(3){background:#eef4ff;border-color:#cfdef8}
+.stop-insight .metrics b{font-variant-numeric:tabular-nums}
+.result-toolbar{border-bottom:1px solid var(--line)}
+.list-area .results{scrollbar-width:thin;scrollbar-color:#bac9e4 transparent}
+.result:focus-visible{outline-offset:-3px}
+.simulation-fields fieldset{background:#f7f9fd}
+.simulation-fields :is(input,select),.simulation-advanced input{background:#fff}
+.correction-toolbar{align-items:center;gap:6px 12px;margin-bottom:8px}
+.correction-toolbar #teamCorrectionStatus{margin:0}
+.correction-import{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.correction-import input{width:225px}
+.map-analysis-tools{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f9fd}
+.map-analysis-tools strong{font-size:13px}
+.map-analysis-tools .location-actions{gap:6px}
+.map-analysis-tools a{display:inline-flex;align-items:center;min-height:32px;padding:4px 6px;text-underline-offset:3px}
+.map-analysis-tools select{max-width:100%}
+.map-analysis-tools .shade-actions{padding-top:8px;border-top:1px solid var(--line)}
+.map-analysis-tools+.building-correction{margin:8px 0 0}
+.location-panel>.sub:empty{display:none}
+@media(max-width:600px){
+ .building-source{width:100%;grid-template-columns:auto minmax(0,1fr) auto}
+ .building-source .sub{grid-column:auto;text-align:left}
+}
+@media(max-width:420px){
+ .building-source{grid-template-columns:auto minmax(0,1fr)}
+ .building-source .sub{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -420,12 +455,24 @@ body{padding-left:164px}
 <div class="guide"><div class="legend"><span><i class="dot"></i>지형 추정</span><span><i class="dot detail"></i>건물 포함</span><span><i class="dot partial"></i>일부 건물</span><span><i class="dot current"></i>선택 정류장</span></div><span class="sub" id="boundaryHint">구·군 경계는 탐색용</span></div>
 <div class="location-panel" id="locationPanel" hidden>
  <div class="correction-toolbar">
-  <div>
-   <p id="teamCorrectionStatus" class="sub" role="status"></p>
-   <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
-   <label id="importLocationLabel" class="correction-import" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
+  <p id="teamCorrectionStatus" class="sub" role="status"></p>
+  <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
+  <label id="importLocationLabel" class="correction-import" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
+ </div>
+ <div class="map-analysis-tools">
+  <strong>정류장 분석 위치</strong>
+  <div class="location-actions" role="group" aria-label="지도 및 위치 보정">
+   <button type="button" class="control" id="adjustLocation" aria-expanded="false">정류장 위치 보정</button>
+   <button type="button" id="editBuilding" class="control" aria-controls="buildingCorrectionForm" aria-expanded="false" disabled>건물 보정</button>
+   <button type="button" class="control" id="editStructures" aria-expanded="false">구조물 높이 보정</button>
+   <button type="button" class="control" id="compareBuildings" aria-pressed="false" disabled>건물 윤곽 비교</button>
+   <a id="locationRoadview" target="_blank" rel="noopener">로드뷰 ↗</a>
   </div>
-  <button type="button" id="editBuilding" class="control" aria-controls="buildingCorrectionForm" disabled>건물 보정</button>
+  <div class="location-actions shade-actions" role="group" aria-label="음영 표시 설정">
+   <button type="button" class="control" id="bridgeShade" aria-pressed="true">교량·고가철도 음영</button>
+   <button type="button" class="control" id="treeShadeToggle" aria-pressed="true">수목 음영(위성)</button>
+   <select id="treeTypeSelect" class="sort" aria-label="선택 정류장 수목 유형" title="정류장별 수목 유형(낙엽수/혼합/상록수)"><option value="deciduous">수목: 낙엽수 (겨울 20%)</option><option value="mixed">수목: 혼합 (겨울 35%)</option><option value="evergreen">수목: 상록수 (겨울 75%)</option></select>
+  </div>
  </div>
  <form id="buildingCorrectionForm" class="location-tools building-correction" aria-label="건물 보정" hidden>
   <p id="buildingCorrectionHelp" class="sub" role="status">지도에서 보정할 건물 윤곽을 선택하세요.</p>
@@ -438,15 +485,6 @@ body{padding-left:164px}
    <div class="location-actions"><button type="submit" class="export">건물 보정 저장</button><button type="button" class="control" id="resetBuilding">원본 복원</button></div>
   </fieldset>
  </form>
- <div class="row"><strong>정류장 분석 위치</strong><div class="location-actions">
-  <button type="button" class="control" id="adjustLocation" aria-expanded="false">정류장 위치 보정</button>
-  <button type="button" class="control" id="compareBuildings" aria-pressed="false" disabled>건물 윤곽 비교</button>
-  <button type="button" class="control" id="editStructures" aria-expanded="false">구조물 높이 보정</button>
-  <button type="button" class="control" id="bridgeShade" aria-pressed="true">교량·고가철도 음영</button>
-  <button type="button" class="control" id="treeShadeToggle" aria-pressed="true">수목 음영(위성)</button>
-  <select id="treeTypeSelect" class="sort" aria-label="선택 정류장 수목 유형" title="정류장별 수목 유형(낙엽수/혼합/상록수)"><option value="deciduous">수목: 낙엽수 (겨울 20%)</option><option value="mixed">수목: 혼합 (겨울 35%)</option><option value="evergreen">수목: 상록수 (겨울 75%)</option></select>
-  <a id="locationRoadview" target="_blank" rel="noopener">로드뷰 ↗</a>
- </div></div>
  <p class="sub" id="locationStatus" aria-live="polite"></p>
  <p class="sub" id="buildingStatus" hidden></p><p class="sub" id="bridgeStatus" hidden></p><p class="sub" id="treeStatus" hidden></p>
  <section id="structureEditor" hidden aria-label="구조물 높이 보정">
@@ -928,8 +966,11 @@ function locationPanel(){
   return;
  }
  $('adjustLocation').disabled=teamMode&&(!teamReady||!teamCanEdit);
- $('editBuilding').disabled=buildingSource==='osm'||!vworld||(teamMode&&(!teamReady||!teamCanEdit));
- $('editBuilding').title=buildingSource==='osm'?'기존 건물 보정은 브이월드 모델에서 편집할 수 있습니다.':'';
+ const canShowBuildingEditor=buildingSource==='vworld';
+ const editBuilding=$('editBuilding');
+ editBuilding.hidden=!canShowBuildingEditor;
+ editBuilding.disabled=!canShowBuildingEditor||!vworld||(teamMode&&(!teamReady||!teamCanEdit));
+ editBuilding.setAttribute('aria-expanded',String(canShowBuildingEditor&&buildingEditor));
  mapFrame.classList.toggle('is-editing-building',buildingEditor);
  const adjusted=savedLocations.get(stop.id);
  const confirmed=adjusted??stop;
@@ -2191,7 +2232,7 @@ function chooseBuilding(id){
 }
 $('editBuilding').addEventListener('click',()=>{
  const stop=lookup.get(state.selection);
- if(!stop||!vworld)return;
+ if(!stop||!vworld||buildingSource!=='vworld')return;
  if(structureOpen)$('editStructures').click();
  if(locationDraft)$('cancelLocation').click();
  buildingEditor=!buildingEditor;
