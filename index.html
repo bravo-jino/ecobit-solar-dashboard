@@ -386,6 +386,8 @@ body{padding-left:164px}
 .scene-building-tooltip strong,.scene-building-tooltip span{display:block}
 .scene-building-tooltip span{color:#465b7c}
 .model-stage canvas.over-building{cursor:crosshair}
+.building-source{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;font-size:12px}
+.building-source .sort{min-height:30px}
 </style>
 </head>
 <body>
@@ -404,7 +406,9 @@ body{padding-left:164px}
 <div class="workspace">
 <header class="dashboard-head" id="overview">
  <div><h1>부산광역시 버스정류장 태양광 시뮬레이터</h1><p class="sub">정류장별 예상 발전량과 3D 태양 경로를 비교합니다.</p></div>
- <span class="data-date">정류장 자료 기준 2026.11.09</span>
+ <div class="building-source"><label for="buildingSource">건물 모델</label>
+ <select id="buildingSource" class="sort" disabled><option value="vworld">브이월드</option><option value="osm">OpenStreetMap</option></select>
+ <span class="sub" id="buildingSourceStatus" role="status">OSM 건물 데이터 준비 중</span></div>
 </header>
 <main class="main">
 <section class="summary" aria-label="정류장 집계"><div><span>부산 버스 정류장 목록</span><b id="total"></b></div><div><span>5자리 공개 번호 확인</span><b id="withArs"></b></div><div><span>건물 음영 상세 분석</span><b id="withDetail"></b></div><div><span>3D 태양 경로</span><b id="with3D"></b></div></section>
@@ -647,6 +651,7 @@ body{padding-left:164px}
 <li>위치 보정은 같은 브라우저에 저장됩니다. 보정 위치에서 400 m 이내 건물 차폐를 다시 계산합니다. 지형 차폐는 원본 정류장의 모델을 사용하고, 패널 지면 높이는 주변 지형 격자에서 보간합니다. 보정 발전량은 월 대표일의 정남향 30° 패널에 입사하는 직달광 변화로 기존 월별 발전량을 보정한 추정치입니다. 목록·상세·발전량 CSV에는 동일한 발전량 계산을 적용합니다. 현재 원본 데이터는 월별 직달광과 산란광을 따로 제공하지 않아 보정값에 오차가 있을 수 있습니다. 지형 차폐 CSV는 지형만 포함합니다.</li>
 <li>건물 윤곽 비교는 지도 위에 3D 모델의 GIS건물통합정보 외곽선을 표시합니다. 점선은 높이 미상, 주황색 면은 높이 또는 층수가 있는 경우이며, 범위 내 윤곽은 높이와 관계없이 표시합니다. 배경지도나 로드뷰의 시점과 원본 자료의 시점에 따라 차이가 날 수 있습니다.</li>
 <li>해운대역 푸르지오더원과 해운대 경동리인뷰2차의 동별 윤곽과 높이는 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL 1.0</a> (2026.12.03 추출)의 등록값을 사용합니다. 보완 윤곽은 2D 지도에 파란색으로 표시합니다.</li>
+<li>OpenStreetMap 건물 모델은 <a href="https://download.geofabrik.de/asia/south-korea.html">Geofabrik 한국 추출본</a>의 부산 정류장 주변 건물 윤곽을 사용합니다. 높이는 OSM 등록값, OSM 층수×3.2 m, 윤곽이 일치한 공공 GIS 높이·층수 추정, 저층 건물 용도 추정 순으로 적용합니다. 높이 미상은 윤곽만 표시합니다. © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors · ODbL 1.0</a>. 기존 건물 보정은 브이월드 모델에서 확인할 수 있습니다.</li>
 <li>높이와 층수가 모두 미상인 건물은 지면에 윤곽만 표시하며 건물 차폐 계산에서 제외합니다.<span id="unknownBuildingNote" hidden></span></li>
 <li>태양 경로는 선택한 월의 15일을 기준으로 00:00~23:30(KST)을 30분 단위로 표시합니다. 기존 시각별 차폐 자료만 있는 모형은 가장 가까운 기존 계산 시각의 차폐 여부를 사용합니다.</li>
 <li>수목(가로수·주변 수관) 음영 추정은 <a href="https://registry.opendata.aws/dataforgood-fb-forests/">Meta &amp; World Resources Institute(WRI) Canopy Height Maps v2 (DINOv3, 약 1 m 해상도)</a> 공개 데이터(CC BY 4.0)를 <a href="./scripts/build_tree_data.py">전수 자동화 스크립트</a>로 추출한 <a href="./tree-data.js">수목 모델 데이터</a>를 사용합니다. 정류장 반경 30 m 내 패널 높이(3 m) 초과 수관의 2° 방위별 차폐 고도와 반경 28 m 내 수관 클러스터를 계산합니다. ‘수목 음영(위성)’을 켜면 지형·건물·교량에 가리지 않은 직달광 중 수목 차폐 고도 이하 구간에 수목 유형별 계절 차폐율을 적용해 발전량을 보정합니다(기본값 낙엽수: 5~10월 75%·11~4월 20%, 혼합: 75%·35%, 상록수: 80%·75%, 정류장별 브라우저 저장). 원천 위성영상(주로 2018~2019년, 부산 일부 구역은 3~4월 촬영) 특성상 신설·전정 가로수나 3월 낙엽기 소형 가로수는 누락될 수 있으므로 최종 후보지는 로드뷰와 현장 확인이 필요합니다.</li>
@@ -716,6 +721,9 @@ const stops=data.stops.map(row=>{
 if(hasOsmBoundaries)$('mapCredit').hidden=false;
 const districtsTotal=districts.map((_,i)=>stops.filter(s=>s.district===i).length);
 const outside=stops.filter(s=>s.district<0).length, lookup=new Map(stops.map(s=>[s.id,s]));
+let buildingSource='vworld',osmCoverage=new Set();
+const isDetailed=stop=>buildingSource==='osm'?osmCoverage.has(stop.id):Boolean(stop.detailed);
+const isPartial=stop=>buildingSource==='vworld'&&Boolean(data.partialScenes?.[stop.id]);
 const baselineEfficiency=75, defaultEfficiency=60;
 const defaultBatteryCapacity=972.8, defaultDailyConsumption=40;
 const state={district:null,selection:null,power:1,efficiency:defaultEfficiency,
@@ -731,7 +739,7 @@ const svgEl=(name,attrs={})=>{const n=document.createElementNS(ns,name);Object.e
 const putUnit=(id,value,unit)=>{const el=$ (id),small=document.createElement('small');el.textContent=value;small.textContent=unit;el.append(small);};
 putUnit('total',count(stops.length),'곳');
 putUnit('withArs',count(stops.filter(s=>s.ars).length),'곳');
-putUnit('withDetail',count(stops.filter(s=>s.detailed).length),'곳');
+putUnit('withDetail',count(stops.filter(isDetailed).length),'곳');
 putUnit('with3D',count(stops.length),'곳');
 let results=[];
 for(const [id,label] of [[null,'전체'],...districts.map((d,i)=>[i,d.name]),[-1,'시 경계 밖']]){
@@ -920,7 +928,8 @@ function locationPanel(){
   return;
  }
  $('adjustLocation').disabled=teamMode&&(!teamReady||!teamCanEdit);
- $('editBuilding').disabled=!vworld||(teamMode&&(!teamReady||!teamCanEdit));
+ $('editBuilding').disabled=buildingSource==='osm'||!vworld||(teamMode&&(!teamReady||!teamCanEdit));
+ $('editBuilding').title=buildingSource==='osm'?'기존 건물 보정은 브이월드 모델에서 편집할 수 있습니다.':'';
  mapFrame.classList.toggle('is-editing-building',buildingEditor);
  const adjusted=savedLocations.get(stop.id);
  const confirmed=adjusted??stop;
@@ -929,7 +938,7 @@ function locationPanel(){
  if(!editing)renderLocationHistory(stop);
  $('locationTools').hidden=!editing;
  $('adjustLocation').setAttribute('aria-expanded',String(editing));
- $('compareBuildings').disabled=!vworld;
+ $('compareBuildings').disabled=buildingSource==='osm'?!osmGrid:!vworld;
  $('compareBuildings').setAttribute('aria-pressed',String(compareOutlines));
  $('restoreLocation').hidden=!adjusted;
  $('saveLocation').disabled=!validLocation(stop,locationDraft?.point);
@@ -1140,7 +1149,7 @@ const paths=poly.map((rings,i)=>{
 const projected=([x,y])=>[state.view.x+x*state.view.k,state.view.y+y*state.view.k];
 function nearestSymbols(rows){
  const occupied=new Set(), shown=[];
- const ordered=[...rows].sort((a,b)=>Number(b.detailed)-Number(a.detailed)||Number(Boolean(b.ars))-Number(Boolean(a.ars)));
+ const ordered=[...rows].sort((a,b)=>Number(isDetailed(b))-Number(isDetailed(a))||Number(Boolean(b.ars))-Number(Boolean(a.ars)));
  const threshold=state.view.k<overall.k*1.6?7:4;
  for(const stop of ordered){
   const [x,y]=projected(stopXY.get(stop.id));
@@ -1260,7 +1269,7 @@ function paintMap(){
  const marks=document.createDocumentFragment();
  if(show){
   for(const [s,x,y] of nearestSymbols(results)){
-   const kind=s.detailed?' analysis':data.partialScenes?.[s.id]?' partial':'';const spot=svgEl('circle',{cx:x,cy:y,r:kind?4.1:3.1,class:'marker'+kind,'data-stop':s.id});
+   const kind=isDetailed(s)?' analysis':isPartial(s)?' partial':'';const spot=svgEl('circle',{cx:x,cy:y,r:kind?4.1:3.1,class:'marker'+kind,'data-stop':s.id});
    const title=svgEl('title');title.textContent=(s.ars?s.ars+' · ':'')+s.name;spot.append(title);marks.append(spot);
   }
  }
@@ -1323,7 +1332,7 @@ function selectStop(s,fromList=true){
  refresh(false);
 }
 function matchesModel(s,model){
- const kind=s.detailed?'detail':data.partialScenes?.[s.id]?'partial':'terrain';
+ const kind=isDetailed(s)?'detail':isPartial(s)?'partial':'terrain';
  return model==='all'||model===kind;
 }
 function matchesTree(s,filter){
@@ -1391,7 +1400,7 @@ function renderList(resetScroll){
   }
   const measure=document.createElement('span');measure.className='measure';
   measure.textContent=decimal(winterDailyAverage(siteGeneration(s).monthlyWh))+' Wh/일';
-  if(s.detailed){ const tag=document.createElement('span');tag.className='dot detail';tag.title='건물 음영 상세 분석';tag.setAttribute('aria-label','건물 음영 상세 분석');measure.prepend(tag); }
+  if(isDetailed(s)){ const tag=document.createElement('span');tag.className='dot detail';tag.title='건물 음영 상세 분석';tag.setAttribute('aria-label','건물 음영 상세 분석');measure.prepend(tag); }
   if(treeModel){
    const r=treeModel.risk[treeIndex.get(s.id)]??0;
    if(r>=2){ const ttag=document.createElement('span');ttag.className='dot '+(r===3?'tree-high':'tree-warn');ttag.title=treeRiskNames[r]+' (위성 추정)';ttag.setAttribute('aria-label',ttag.title);measure.prepend(ttag); }
@@ -1585,7 +1594,7 @@ function drawProfile(updateScene=true){
  $('stopContextName').title=s.name;
  $('stopContextNumber').textContent=s.ars||'';
  syncStopContext();
- $('mode').textContent=s.detailed?'건물 음영 포함':'지형 기반 추정';$('mode').classList.toggle('detailed',s.detailed);
+ $('mode').textContent=isDetailed(s)?'건물 음영 포함':'지형 기반 추정';$('mode').classList.toggle('detailed',isDetailed(s));
  const ars=document.createElement('strong'),tags=document.createElement('span');
  ars.className='ars';ars.textContent=s.ars||'번호 미제공';tags.className='sub';
  tags.textContent=(s.ars==='05718'?'부암역 방면 · ':'')+names(s.district)+' · '+s.id;
@@ -1636,7 +1645,7 @@ function drawProfile(updateScene=true){
   const tp=treePresets[sceneModel.treeType??'deciduous'];
   extraNotes.push('위성 추정 수목 음영('+tp.label+': '+tp.desc+')을 포함했습니다.');
  }
- if(!extraNotes.length&&!s.detailed)extraNotes.push('인근 건물·수목 음영은 현장 확인이 필요합니다.');
+ if(!extraNotes.length&&!isDetailed(s))extraNotes.push('인근 건물·수목 음영은 현장 확인이 필요합니다.');
  $('siteNote').textContent=balance+(extraNotes.length?' '+extraNotes.join(' '):'');
  const location=adjusted??s;
  $('externalMap').href='https://www.google.com/maps?q='+location.lat+','+location.lon;
@@ -1863,7 +1872,7 @@ function exportGenerationCsv(stopsForExport){
   const {monthlyWh,loss}=siteGeneration(stop);
   const annual=monthlyWh.reduce((sum,wh)=>sum+wh,0)/1000;
   const location=selectedLocation(stop), tree=treeInfo(stop);
-  return [stop.ars,stop.id,stop.name,names(stop.district),location.lat,location.lon,stop.detailed?'건물 음영 포함':'지형 추정',
+  return [stop.ars,stop.id,stop.name,names(stop.district),location.lat,location.lon,isDetailed(stop)?'건물 음영 포함':'지형 추정',
    state.power*60,annual.toFixed(3),winterDailyAverage(monthlyWh).toFixed(2),loss.toFixed(2),tree?treeRiskNames[tree.risk]:'',
    tree?.southMaxH??'',tree?.southPct??'',tree?.acqDate??'',stop.reference,...monthlyWh.map(wh=>(wh/1000).toFixed(4)),state.efficiency];
  });
@@ -1897,6 +1906,77 @@ function baseScene(stop,includeMeshes=true){
  return legacySceneCache;
 }
 let vworld=null, vworldIndex=new Map(), vworldCache=null;
+let osmGrid=null;
+
+const osmHeightSources=['높이 미상','OpenStreetMap 등록 높이','OSM 층수 × 3.2 m','윤곽이 일치한 공공 GIS 높이','건물 용도 기반 추정','윤곽이 일치한 공공 GIS 층수 추정'];
+const osmCell=.005;
+const osmCellId=(x,y)=>x+':'+y;
+
+async function loadOsmBuildings(){
+ const response=await fetch('./osm-buildings.bin?v=20261202');
+ if(!response.ok||!response.body)throw Error('OSM 건물 데이터를 불러오지 못했습니다.');
+ const stream=response.body.pipeThrough(new DecompressionStream('gzip'));
+ const data=await new Response(stream).json();
+ const grid=new Map();
+ for(const [height,method,coords,name] of data.buildings){
+  let west=Infinity,south=Infinity,east=-Infinity,north=-Infinity;
+  const points=[];
+  for(let i=0;i<coords.length;i+=2){
+   const lon=129+coords[i]/1e6,lat=35+coords[i+1]/1e6;
+   points.push({lon,lat});
+   west=Math.min(west,lon);south=Math.min(south,lat);east=Math.max(east,lon);north=Math.max(north,lat);
+  }
+  const building={height:height/10,method,points,name,west,south,east,north};
+  for(let x=Math.floor(west/osmCell);x<=Math.floor(east/osmCell);x++){
+   for(let y=Math.floor(south/osmCell);y<=Math.floor(north/osmCell);y++){
+    const key=osmCellId(x,y);
+    if(!grid.has(key))grid.set(key,[]);
+    grid.get(key).push(building);
+   }
+  }
+ }
+ osmGrid=grid;
+ osmCoverage=new Set(data.coverage);
+ $('buildingSource').disabled=false;
+ $('buildingSourceStatus').textContent='OSM '+data.date+' · '+count(data.buildings.length)+'개 윤곽';
+ setBuildingSource('osm');
+}
+function setBuildingSource(source){
+ buildingSource=source;
+ $('buildingSource').value=source;
+ putUnit('withDetail',count(stops.filter(isDetailed).length),'곳');
+ buildingEditor=false;
+ buildingChoice=null;
+ $('buildingCorrectionForm').hidden=true;
+ correctionCache=null;
+ paintedOutlineKey='';
+ refresh(false);
+}
+function osmBuildingsAt(stop,location){
+ const west=location.lon-.005,south=location.lat-.004,east=location.lon+.005,north=location.lat+.004;
+ const seen=new Set(),buildings=[];
+ const [sx,sy]=stopOffset(stop,location);
+ const [metersPerLon,metersPerLat]=stopOffset(stop,{lon:stop.lon+1,lat:stop.lat+1});
+ const {patch}=terrainScene(stop);
+ for(let x=Math.floor(west/osmCell);x<=Math.floor(east/osmCell);x++){
+  for(let y=Math.floor(south/osmCell);y<=Math.floor(north/osmCell);y++){
+   for(const entry of osmGrid.get(osmCellId(x,y))??[]){
+    if(seen.has(entry))continue;
+    seen.add(entry);
+    if(entry.east<west||entry.west>east||entry.north<south||entry.south>north)continue;
+    const bounds=[(entry.west-stop.lon)*metersPerLon,(entry.south-stop.lat)*metersPerLat,
+     (entry.east-stop.lon)*metersPerLon,(entry.north-stop.lat)*metersPerLat];
+    if(!withinBuildingRadius(bounds,sx,sy))continue;
+    const [a,b,c,d]=bounds;
+    const base=groundAt(patch,(a+c)/2,(b+d)/2)-patch[60];
+    buildings.push({ring:entry.points.map(p=>[(p.lon-stop.lon)*metersPerLon,(p.lat-stop.lat)*metersPerLat]),
+     bounds,base,height:entry.height,method:entry.method===1||entry.method===3?'height':entry.method?'floors':'unknown',
+     name:entry.name,heightSource:osmHeightSources[entry.method]});
+   }
+  }
+ }
+ return buildings;
+}
 async function loadVworld(){
  const bytes=Uint8Array.from(atob($('vworldData').textContent),c=>c.charCodeAt(0));
  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -2154,7 +2234,8 @@ let paintedOutlineKey='';
 function paintBuildingOutlines(stop){
  const layer=$('analysisBuildings');
  const location=stop&&(locationDraft?.point??selectedLocation(stop));
- const show=location&&compareOutlines&&vworld&&tileZoom(state.view.k)>=15;
+ const useOsm=buildingSource==='osm';
+ const show=location&&compareOutlines&&(useOsm?osmGrid:vworld)&&tileZoom(state.view.k)>=15;
  const showBridges=location&&(bridgeEnabled||structureOpen)&&tileZoom(state.view.k)>=15;
  const showTrees=location&&treeEnabled&&treeModel&&tileZoom(state.view.k)>=15;
  const key=show||showBridges||showTrees?[stop.id,location.lat,location.lon,show,showBridges,showTrees,structureOpen,structureId,structureRevision,buildingRevision,buildingEditor,buildingChoice].join(':'):'';
@@ -2166,7 +2247,8 @@ function paintBuildingOutlines(stop){
  if(!key){layer.replaceChildren();return;}
  const [east,north]=stopOffset(stop,location);
  const pathByMethod={known:[],unknown:[]}, buildingPaths=[];
- for(const original of show?buildingMap(stop).buildings:[]){
+ const modelBuildings=show?(useOsm?osmBuildingsAt(stop,location):buildingMap(stop).buildings):[];
+ for(const original of modelBuildings){
   const b=correctedBuilding(original);
   if(!withinBuildingRadius(b.bounds,east,north))continue;
   const points=b.ring.map(([x,y])=>{
@@ -2177,7 +2259,7 @@ function paintBuildingOutlines(stop){
   if(buildingEditor)buildingPaths.push(svgEl('path',{d,class:'analysis-building '+method+(buildingChoice===b.id?' chosen':''),'data-building':b.id}));
   else pathByMethod[method].push(d);
  }
- if(show)for(const building of supplementalBuildings(stop,location)){
+ if(show&&!useOsm)for(const building of supplementalBuildings(stop,location)){
   const points=building.ring.map(([x,y])=>{
    const ll=offsetLocation(stop,x,y);
    return point(ll.lon,ll.lat).map(n=>n.toFixed(4)).join(',');
@@ -2242,7 +2324,7 @@ function groundAt(patch,x,y){
  return (1-v)*((1-u)*patch[i]+u*patch[i+1])+v*((1-u)*patch[i+11]+u*patch[i+12]);
 }
 
-function buildingViewAt(stop,location,buildings,terrain,move){
+function buildingViewAt(stop,location,buildings,terrain,move,skipContaining=false){
  const [x,y]=stopOffset(stop,location);
  const ground=groundAt(terrain.patch,x,y)-terrain.patch[60];
  const angles=[...terrainProfile(stop.id).angles];
@@ -2254,10 +2336,10 @@ function buildingViewAt(stop,location,buildings,terrain,move){
   const contains=insideFootprint(ring,x,y);
   if(contains)overlap++;
   if(move&&Math.hypot(Math.max(bounds[0]-x,x-bounds[2],0),Math.max(bounds[1]-y,y-bounds[3],0))<=250){
-   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method,undefined,building.id,building.name]);
+   meshes.push([ring.map(([u,v])=>[u-x,v-y]),base-ground,height,method,undefined,building.id,building.name,building.heightSource]);
   }
   if(method==='unknown'){missing++;continue;}
-  if(contains&&!move)continue;
+  if(contains&&(skipContaining||!move))continue;
   known++;
   const rise=base+height-ground-3;
   if(rise<=0)continue;
@@ -2265,9 +2347,17 @@ function buildingViewAt(stop,location,buildings,terrain,move){
    angles.fill(90);
    continue;
   }
-  for(let i=0;i<angles.length;i++){
-   const az=i*2*rad, distance=rayHit(ring,x,y,Math.sin(az),Math.cos(az));
-   if(distance<=buildingRadius)angles[i]=Math.max(angles[i],Math.atan2(rise,distance)/rad);
+  const [west,south,east,north]=bounds;
+  const dx=(west+east)/2-x,dy=(south+north)/2-y;
+  const radius=Math.hypot(east-west,north-south)/2;
+  const distance=Math.hypot(dx,dy);
+  const center=Math.atan2(dx,dy)/rad/2;
+  const halfArc=distance>radius?Math.asin(radius/distance)/rad/2:90;
+  const begin=Math.floor(center-halfArc),end=Math.min(begin+179,Math.ceil(center+halfArc));
+  for(let ray=begin;ray<=end;ray++){
+   const i=(ray+360)%180,az=i*2*rad;
+   const hit=rayHit(ring,x,y,Math.sin(az),Math.cos(az));
+   if(hit<=buildingRadius)angles[i]=Math.max(angles[i],Math.atan2(rise,hit)/rad);
   }
  }
  const patch=move?terrain.patch.map((_,i)=>
@@ -2670,7 +2760,7 @@ function bridgeBlocks(deck,[dx,dy,risePerMeter]){
 const correctedMonthlyCache=new Map();
 function correctionKey(stop,location){
  return [stop.id,location.lat,location.lon,bridgeEnabled,treeEnabled,treeTypeFor(stop),
-  Boolean(treeModel),Boolean(vworld),infraWays.length,structureRevision,buildingRevision].join(':');
+  Boolean(treeModel),Boolean(vworld),buildingSource,infraWays.length,structureRevision,buildingRevision].join(':');
 }
 function generationCached(stop){
  return correctedMonthlyCache.get(stop.id)?.key===correctionKey(stop,selectedLocation(stop));
@@ -2716,10 +2806,11 @@ function correctedScene(stop,includeMeshes=true){
  const hasTreeHorizon=Boolean(treeAngles&&treeAngles.some(a=>a>0));
  const treeClusterCount=includeMeshes&&treeEnabled&&treeModel?(treeInfo(stop)?.clusters.length??0):0;
  const treeType=treeTypeFor(stop);
- const supplements=vworld?supplementalBuildings(stop,location):[];
- const nearby=vworld&&(adjusted||buildingCorrections.size||supplements.length)?buildingMap(stop).buildings:null;
+ const useOsm=buildingSource==='osm'&&osmGrid;
+ const supplements=!useOsm&&vworld?supplementalBuildings(stop,location):[];
+ const nearby=!useOsm&&vworld&&(adjusted||buildingCorrections.size||supplements.length)?buildingMap(stop).buildings:null;
  const hasBuildingCorrection=nearby?.some(b=>buildingCorrections.has(b.id));
- if(!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!nearby||(!adjusted&&!hasBuildingCorrection&&!supplements.length))){
+ if(!useOsm&&!(includeMeshes?structures.length:decks.length)&&!hasTreeHorizon&&!treeClusterCount&&(!nearby||(!adjusted&&!hasBuildingCorrection&&!supplements.length))){
   if(!draft)correctedMonthlyCache.set(stop.id,{key,monthly:null});
   return null;
  }
@@ -2727,7 +2818,11 @@ function correctedScene(stop,includeMeshes=true){
  const source=baseScene(stop,includeMeshes);
  let model={...source};
  let baselineSun=source.sun;
- if(nearby&&(adjusted||hasBuildingCorrection||supplements.length)){
+ if(useOsm){
+  const buildings=osmBuildingsAt(stop,location);
+  const view=buildingViewAt(stop,location,buildings,terrain,includeMeshes,true);
+  model={...terrain,...view,sun:modeledSun(location,view.angles),registry:true,osmCount:buildings.length,osm:true};
+ }else if(nearby&&(adjusted||hasBuildingCorrection||supplements.length)){
   const previous=buildingViewAt(stop,stop,nearby,terrain,false);
   const moved=buildingViewAt(stop,location,[...nearby.map(correctedBuilding),...supplements],terrain,true);
   baselineSun=modeledSun(stop,previous.angles);
@@ -2742,7 +2837,7 @@ function correctedScene(stop,includeMeshes=true){
   const treeBlocked=!solidBlocked&&alt>0&&hasTreeHorizon&&alt<=terrainObstruction(treeAngles,az);
   return [alt,az,solidBlocked,treeBlocked];
  })):model.sun;
- const monthly=(model.known||decks.length||hasTreeHorizon)?stop.months.map((value,i)=>{
+ const monthly=(model.osm||model.known||decks.length||hasTreeHorizon)?stop.months.map((value,i)=>{
   const monthNum=monthNames[i];
   const change=transmittedDirect(sun[i],monthNum,treeType)-transmittedDirect(baselineSun[i],monthNum,treeType);
   return change===0?value:Math.max(0,Math.min(Math.max(value,stop.base[i]),value+stop.base[i]*change));
@@ -2861,14 +2956,15 @@ function renderSolarScene(){
  const label=(stop.ars?stop.ars+' · ':'')+stop.name;
  $('sceneStation').textContent=label;
  $('sceneMonth').value=state.month;
- $('sceneType').textContent=model.moved?'보정 위치 3D':model.bridgeCount?'교량·고가철도 포함 3D':model.hasTreeHorizon?'수목 추정 포함 3D':model.registry?'브이월드 건물 3D':stop.detailed?'건물 포함 3D':model.partial?'일부 건물 3D':'지형 기반 3D';
- $('sceneType').classList.toggle('detailed',stop.detailed);
+ $('sceneType').textContent=model.osm?'OpenStreetMap 건물 3D':model.moved?'보정 위치 3D':model.bridgeCount?'교량·고가철도 포함 3D':model.hasTreeHorizon?'수목 추정 포함 3D':model.registry?'브이월드 건물 3D':stop.detailed?'건물 포함 3D':model.partial?'일부 건물 3D':'지형 기반 3D';
+ $('sceneType').classList.toggle('detailed',isDetailed(stop));
  $('sceneObstacle').textContent=model.bridgeCount?'교량·고가 포함':model.registry||stop.detailed||model.partial?'건물':'지형';
  $('unknownBuildingNote').hidden=!model.missing;
  if(model.missing)$('unknownBuildingNote').textContent=' 선택 정류장 주변 높이 미상 건물 '+count(model.missing)+'동.';
  $('sceneNote').hidden=!model.locationKey&&(model.registry||stop.detailed)&&!model.overlap;
  $('sceneNote').textContent=model.locationKey
   ?[model.moved?'보정 좌표에서 건물 차폐를 계산했습니다. 지형 차폐는 원본 기준입니다.':'',
+    model.osm?'OSM 건물 윤곽 '+count(model.osmCount)+'개 중 높이 미상 '+count(model.missing)+'개는 윤곽만 표시합니다.':'',
     model.supplementCount?'해운대역 주변 건물 '+count(model.supplementCount)+'동을 OpenStreetMap 윤곽과 등록 높이로 보완했습니다.':'',
     model.bridgeCount?'교량·고가철도 및 사용자가 추가한 구조물 '+count(model.bridgeCount)+'개 구간을 음영 계산에 포함했습니다. 3D 점선은 패널 지면 기준면에서 상판 밑면까지의 높이입니다. 보정한 상판은 진한 청록색 테두리로 표시합니다.':'',
     model.outlineCount?'높이 확인이 필요한 구조물 '+count(model.outlineCount)+'개를 황토색 점선으로 표시했습니다.':'',
@@ -2933,14 +3029,14 @@ function updateBuildingHover(){
  if(!hit?.building){hideBuildingHover();return;}
  const mesh=hit.building;
  if(mesh!==hoveredBuilding){
-  const [ring,,height,method,,id,name]=mesh;
+  const [ring,,height,method,,id,name,sourceLabel]=mesh;
   const [west,south,east,north]=box(ring);
   const dx=(west+east)/2,dy=(south+north)/2;
   const distance=Math.hypot(dx,dy);
   const direction=buildingDirections[(Math.round(Math.atan2(dx,dy)/rad/45)+8)%8];
   const correction=id===undefined?null:buildingCorrections.get(id);
   const hasHeight=method!=='unknown'&&Number.isFinite(height)&&height>0;
-  const heightSource=name?'OpenStreetMap 등록 높이':correction?.height!=null?'보정값':method==='floors'?'층수 기반 추정':method==='height'?'원본 높이 자료':'모델 추정';
+  const heightSource=sourceLabel??(name?'OpenStreetMap 등록 높이':correction?.height!=null?'보정값':method==='floors'?'층수 기반 추정':method==='height'?'원본 높이 자료':'모델 추정');
   const heightText=hasHeight?'건물 높이 '+decimal(height)+' m · '+heightSource:'건물 높이 미상';
   buildingTooltip.firstElementChild.textContent=name?name+' · '+heightText:heightText;
   buildingTooltip.lastElementChild.textContent=distance<1?'건물 윤곽 중심이 정류장 위치와 인접':'정류장 기준 '+direction+'쪽 약 '+Math.round(distance)+' m';
@@ -3220,15 +3316,21 @@ loadTreeData().then(()=>{
  console.error(error);
 });
 syncTeam();
+$('buildingSource').addEventListener('change',event=>setBuildingSource(event.target.value));
 loadVworld().then(()=>{
  modelLoading=false;
  refresh();
+ loadOsmBuildings().catch(error=>{
+  $('buildingSourceStatus').textContent='OSM 데이터를 불러오지 못해 브이월드 모델을 표시합니다.';
+  console.error(error);
+ });
 }).catch(error=>{
  modelLoading=false;
  vworld=null;
  refresh();
  $('sceneNote').hidden=false;
  $('sceneNote').textContent='건물 데이터를 불러오지 못했습니다.';
+ $('buildingSourceStatus').textContent='비교 기준 건물 데이터를 불러오지 못했습니다.';
  console.error(error);
 });
 </script>

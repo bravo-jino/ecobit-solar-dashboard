@@ -6,6 +6,7 @@ const assets = [
  'busan-district-boundaries.js',
  'terrain-data.js',
  'building-data.js',
+ 'osm-buildings.bin',
  'bridge-expanded.js',
  'tree-data.js'
 ];
