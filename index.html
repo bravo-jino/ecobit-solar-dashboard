@@ -407,14 +407,30 @@ body{padding-left:164px}
 .correction-toolbar #teamCorrectionStatus{margin:0}
 .correction-import{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .correction-import input{width:225px}
-.map-analysis-tools{display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7f9fd}
-.map-analysis-tools strong{font-size:13px}
-.map-analysis-tools .location-actions{gap:6px}
-.map-analysis-tools a{display:inline-flex;align-items:center;min-height:32px;padding:4px 6px;text-underline-offset:3px}
-.map-analysis-tools select{max-width:100%}
-.map-analysis-tools .shade-actions{padding-top:8px;border-top:1px solid var(--line)}
-.map-analysis-tools+.building-correction{margin:8px 0 0}
-.location-panel>.sub:empty{display:none}
+.location-panel{display:grid;gap:12px}
+.analysis-position{padding:12px;border:1px solid #d7e4f9;border-radius:10px;background:#f4f8ff}
+.analysis-position-head,.analysis-shade-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:5px 10px}
+.analysis-position h3,.analysis-shade h3{font-size:14px}
+.analysis-position-head #locationCoordinates{margin-top:3px;font-variant-numeric:tabular-nums}
+.analysis-position-actions{margin-top:8px}
+.analysis-position-actions a{display:inline-flex;align-items:center;min-height:32px;padding:0 6px;text-underline-offset:3px}
+.location-panel .position-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.location-panel .position-primary:hover:not(:disabled){background:#1f4fb9;border-color:#1f4fb9}
+.analysis-position .location-state{margin:0;padding:3px 6px;border-radius:5px;background:#e5eefa;color:#264c86;font-size:11px;font-weight:700}
+.analysis-position .location-state[data-state="message"]{background:#fff0df;color:#754313}
+.analysis-position .location-tools{padding-top:8px;border-top:1px solid #d7e4f9}
+.analysis-shade{display:grid;gap:6px}
+.analysis-shade-head{align-items:center}
+.analysis-shade-head #compareBuildings{background:#fff}
+.analysis-shade-head #compareBuildings[aria-pressed="true"]{background:#eaf2ff}
+.analysis-shade select{max-width:100%}
+.analysis-notes summary,.analysis-corrections summary,#locationHistory summary{width:fit-content;color:#264c86;cursor:pointer;font-size:12px;font-weight:700}
+.analysis-corrections{border-top:1px solid var(--line);padding-top:8px}
+.analysis-corrections[open] summary{margin-bottom:8px}
+.analysis-corrections .correction-toolbar{justify-content:flex-start;margin:8px 0 0;gap:6px 10px}
+.analysis-corrections .building-correction{margin:8px 0 0}
+.analysis-corrections .location-fields label{min-width:0}
+@media(max-width:420px){.analysis-position-head{align-items:baseline}.analysis-position-head #locationCoordinates{overflow-wrap:anywhere}}
 @media(max-width:600px){
  .building-source{width:100%;grid-template-columns:auto minmax(0,1fr) auto}
  .building-source .sub{grid-column:auto;text-align:left}
@@ -458,26 +474,49 @@ body{padding-left:164px}
 <div class="map-credit" id="mapCredit" hidden><span id="vectorCredit" hidden><a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · </span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></div></div>
 <div class="guide"><div class="legend"><span><i class="dot"></i>지형 추정</span><span><i class="dot detail"></i>건물 포함</span><span><i class="dot partial"></i>일부 건물</span><span><i class="dot current"></i>선택 정류장</span></div><span class="sub" id="boundaryHint">구·군 경계는 탐색용</span></div>
 <div class="location-panel" id="locationPanel" hidden>
- <div class="correction-toolbar">
-  <p id="teamCorrectionStatus" class="sub" role="status"></p>
-  <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
-  <label id="importLocationLabel" class="correction-import" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
- </div>
- <div class="map-analysis-tools">
-  <strong>정류장 분석 위치</strong>
-  <div class="location-actions" role="group" aria-label="지도 및 위치 보정">
-   <button type="button" class="control" id="adjustLocation" aria-expanded="false">정류장 위치 보정</button>
-   <button type="button" id="editBuilding" class="control" aria-controls="buildingCorrectionForm" aria-expanded="false" disabled>건물 보정</button>
-   <button type="button" class="control" id="editStructures" aria-expanded="false">구조물 높이 보정</button>
-   <button type="button" class="control" id="compareBuildings" aria-pressed="false" disabled>건물 윤곽 비교</button>
-   <a id="locationRoadview" target="_blank" rel="noopener">로드뷰 ↗</a>
+ <section class="analysis-position" aria-labelledby="analysisPositionTitle">
+  <div class="analysis-position-head">
+   <div>
+    <h3 id="analysisPositionTitle">정류장 분석 위치</h3>
+    <p class="sub" id="locationCoordinates"></p>
+   </div>
+   <p id="locationStatus" class="location-state" aria-live="polite"></p>
   </div>
-  <div class="location-actions shade-actions" role="group" aria-label="음영 표시 설정">
-   <button type="button" class="control" id="bridgeShade" aria-pressed="true">교량·고가철도 음영</button>
-   <button type="button" class="control" id="treeShadeToggle" aria-pressed="true">수목 음영(위성)</button>
+  <div class="location-actions analysis-position-actions">
+   <button type="button" class="control position-primary" aria-controls="locationTools" id="adjustLocation" aria-expanded="false">설치 위치 조정</button>
+   <a id="locationRoadview" target="_blank" rel="noopener">로드뷰에서 확인 ↗</a>
+  </div>
+  <div class="location-tools" id="locationTools" hidden>
+  <p class="sub">지도에서 파란 핀을 끌거나 새 위치를 선택하세요. 원본에서 150 m까지 이동할 수 있습니다. 발전량 미리보기를 확인한 뒤 적용하세요.</p>
+  <div class="location-fields"><label>위도<input id="adjustLat" class="sort" type="number" step="any"></label><label>경도<input id="adjustLon" class="sort" type="number" step="any"></label></div>
+  <div class="location-actions">
+   <button type="button" class="export" id="saveLocation">보정 적용</button>
+   <button type="button" class="control" id="cancelLocation">취소</button>
+   <button type="button" class="control" id="restoreLocation" hidden>원본 좌표로 복원</button>
+  </div>
+ </div>
+  <details id="locationHistory" hidden><summary id="locationHistoryTitle">위치 보정 이력</summary><ol id="locationHistoryItems"></ol></details>
+ </section>
+ <section class="analysis-shade" aria-labelledby="analysisShadeTitle">
+  <div class="analysis-shade-head"><h3 id="analysisShadeTitle">음영 계산</h3><button type="button" class="control" id="compareBuildings" aria-pressed="false" disabled>건물 윤곽 비교</button></div>
+  <div class="location-actions" role="group" aria-label="계산에 포함할 음영">
+   <button type="button" class="control" id="bridgeShade" aria-pressed="true">교량·고가철도</button>
+   <button type="button" class="control" id="treeShadeToggle" aria-pressed="true">수목(위성 추정)</button>
    <select id="treeTypeSelect" class="sort" aria-label="선택 정류장 수목 유형" title="정류장별 수목 유형(낙엽수/혼합/상록수)"><option value="deciduous">수목: 낙엽수 (겨울 20%)</option><option value="mixed">수목: 혼합 (겨울 35%)</option><option value="evergreen">수목: 상록수 (겨울 75%)</option></select>
   </div>
- </div>
+  <details id="shadeNotes" class="analysis-notes" hidden>
+   <summary>음영 표시 기준</summary>
+   <p class="sub" id="buildingStatus" hidden></p>
+   <p class="sub" id="bridgeStatus" hidden></p>
+   <p class="sub" id="treeStatus" hidden></p>
+  </details>
+ </section>
+ <details id="featureCorrections" class="analysis-corrections">
+  <summary id="featureCorrectionsTitle">구조물 보정</summary>
+  <div class="location-actions correction-feature-actions">
+   <button type="button" id="editBuilding" class="control" aria-controls="buildingCorrectionForm" aria-expanded="false" disabled>건물 보정</button>
+   <button type="button" class="control" id="editStructures" aria-expanded="false" aria-controls="structureEditor">구조물 높이 보정</button>
+  </div>
  <form id="buildingCorrectionForm" class="location-tools building-correction" aria-label="건물 보정" hidden>
   <p id="buildingCorrectionHelp" class="sub" role="status">지도에서 보정할 건물 윤곽을 선택하세요.</p>
   <fieldset id="buildingCorrectionFields" disabled>
@@ -489,8 +528,6 @@ body{padding-left:164px}
    <div class="location-actions"><button type="submit" class="export">건물 보정 저장</button><button type="button" class="control" id="resetBuilding">원본 복원</button></div>
   </fieldset>
  </form>
- <p class="sub" id="locationStatus" aria-live="polite"></p>
- <p class="sub" id="buildingStatus" hidden></p><p class="sub" id="bridgeStatus" hidden></p><p class="sub" id="treeStatus" hidden></p>
  <section id="structureEditor" hidden aria-label="구조물 높이 보정">
   <div class="row"><p class="sub" id="structureHelp"></p><button type="button" class="control" id="drawStructure">역사·벽체 추가</button></div>
   <select id="structureSelect" class="sort" aria-label="교량·고가철도 구간"></select>
@@ -508,6 +545,12 @@ body{padding-left:164px}
   </form>
   <p class="sub" id="structureFeedback" aria-live="polite"></p>
  </section>
+ <div class="correction-toolbar">
+  <p id="teamCorrectionStatus" class="sub" role="status"></p>
+  <button type="button" class="control" id="exportLocations" hidden>내 보정 내보내기</button>
+  <label id="importLocationLabel" class="correction-import" hidden>기존 보정 가져오기 <input type="file" id="importLocations" accept=".json,application/json"></label>
+ </div>
+ </details>
  <dialog id="locationAccess" aria-labelledby="locationAccessTitle">
   <form id="locationAccessForm">
    <h3 id="locationAccessTitle">위치 보정 잠금</h3>
@@ -517,16 +560,6 @@ body{padding-left:164px}
    <div class="location-actions"><button class="export" type="submit">계속</button><button id="cancelAccess" class="control" type="button">취소</button></div>
   </form>
  </dialog>
- <details id="locationHistory" hidden><summary id="locationHistoryTitle">위치 보정 이력</summary><ol id="locationHistoryItems"></ol></details>
- <div class="location-tools" id="locationTools" hidden>
-  <p class="sub">파란 핀을 끌거나 지도에서 새 위치를 선택하세요. 원본 기준 150 m 안에서 이동할 수 있습니다. 하단 결과를 확인한 뒤 보정 적용을 누르면 이력에 기록됩니다.</p>
-  <div class="location-fields"><label>위도<input id="adjustLat" class="sort" type="number" step="any"></label><label>경도<input id="adjustLon" class="sort" type="number" step="any"></label></div>
-  <div class="location-actions">
-   <button type="button" class="export" id="saveLocation">보정 적용</button>
-   <button type="button" class="control" id="cancelLocation">취소</button>
-   <button type="button" class="control" id="restoreLocation" hidden>원본 좌표로 복원</button>
-  </div>
- </div>
 </div>
 </section>
 <section class="card list-area" aria-labelledby="listTitle"><div class="pad barline"><div class="row"><h2 id="listTitle">정류장 찾기</h2><div class="list-actions"><button type="button" class="control" id="clearConditions" hidden>조건 초기화</button><button type="button" class="export" id="export">조회 결과 CSV</button><button type="button" class="export" id="exportHorizon" title="현재 검색·필터 결과의 방위별 차폐 고도">지형 차폐 CSV</button></div></div>
@@ -973,6 +1006,7 @@ function locationPanel(){
  }
  $('adjustLocation').disabled=teamMode&&(!teamReady||!teamCanEdit);
  const canShowBuildingEditor=buildingSource==='vworld';
+ $('featureCorrectionsTitle').textContent=canShowBuildingEditor?'건물·구조물 보정':'구조물 보정';
  const editBuilding=$('editBuilding');
  editBuilding.hidden=!canShowBuildingEditor;
  editBuilding.disabled=!canShowBuildingEditor||!vworld||(teamMode&&(!teamReady||!teamCanEdit));
@@ -1003,8 +1037,12 @@ function locationPanel(){
  $('treeStatus').hidden=!treeEnabled||!tree||!tree.clusters.length;
  if(treeEnabled&&tree&&tree.clusters.length)$('treeStatus').textContent='초록색 원은 위성(CHMv2)으로 감지한 반경 28 m 내 3 m 이상 수관 추정 영역입니다. ('+treePresets[activeTreeType].label+' · '+treePresets[activeTreeType].desc+' · 촬영일 '+(tree.acqDate||'미상')+')';
  if(compareOutlines)$('buildingStatus').textContent='주황색 윤곽은 3D 분석에 사용하는 건물 데이터입니다. 점선은 높이 미상입니다.';
- $('locationStatus').textContent=locationMessage||(editing?'후보 위치 · '+locationLine(stop,preview)
-  :adjusted?'보정 위치 · '+locationLine(stop,adjusted)+' · 빈 원은 원본 위치':'공공데이터 원본 위치');
+ $('shadeNotes').hidden=['buildingStatus','bridgeStatus','treeStatus'].every(id=>$(id).hidden);
+ const locationStatus=$('locationStatus');
+ locationStatus.textContent=locationMessage||(editing?'후보 위치 미리보기':adjusted?'보정 위치 적용 중':'공공데이터 원본');
+ locationStatus.dataset.state=locationMessage?'message':editing?'preview':adjusted?'adjusted':'original';
+ $('locationCoordinates').textContent=editing||adjusted?locationLine(stop,preview):'위도 '+formatLocation(stop).replace(', ',' · 경도 ');
+ $('adjustLocation').textContent=editing?'설치 위치 조정 닫기':'설치 위치 조정';
  $('locationRoadview').href='https://map.kakao.com/link/roadview/'+preview.lat+','+preview.lon;
  mapFrame.classList.toggle('is-adjusting',editing);
  renderStructureEditor(stop);
@@ -1025,6 +1063,11 @@ function setLocationDraft(stop,location,fromMap){
  paintMap();
  drawProfile();
 }
+$('featureCorrections').addEventListener('toggle',event=>{
+ if(event.currentTarget.open)return;
+ if(buildingEditor)$('editBuilding').click();
+ if(structureOpen)$('editStructures').click();
+});
 const locationAccess=$('locationAccess');
 let locationUnlocked=false;
 $('cancelAccess').addEventListener('click',()=>locationAccess.close());
